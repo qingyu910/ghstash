@@ -86,3 +86,63 @@ func TestPureKeywordAndTargetHelpers(t *testing.T) {
 		t.Fatalf("Windows 保留设备名 CON 应提示错误: %q %s", txt, tone)
 	}
 }
+
+func TestQuickActionsAndCompactGridHelpers(t *testing.T) {
+	// 网格面积约为原卡片（260×206）的 1/4，列数 >= 1
+	origArea := float32(260 * 206)
+	for _, w := range []float32{360, 640, 1076, 1560} {
+		cols, cardW := computeCompactGridCols(w)
+		if cols < 1 {
+			t.Fatalf("computeCompactGridCols(%v) 列数异常: %d", w, cols)
+		}
+		area := cardW * compactCardHeight
+		ratio := area / origArea
+		if ratio < 0.18 || ratio > 0.30 {
+			t.Fatalf("紧凑卡片面积比偏离 1/4 过远: availW=%v cardW=%v ratio=%.3f", w, cardW, ratio)
+		}
+		totalW := cardW*float32(cols) + compactCardGap*float32(cols-1)
+		if totalW > w+0.5 || (w >= 130 && totalW < w-30) {
+			t.Fatalf("紧凑网格总宽超出合理范围: availW=%v totalW=%v cols=%d cardW=%v", w, totalW, cols, cardW)
+		}
+	}
+
+	// 各状态下平铺项均不超过 6 个，且带非空图标、名称与悬浮提示
+	states := []string{
+		appsvc.VSNotInstalled, appsvc.VSUpdate, appsvc.VSUpToDate, appsvc.VSRunning, appsvc.VSQueued,
+		appsvc.VSWaitingRoot, appsvc.VSWaitingProcess, appsvc.VSNeedRule, appsvc.VSCheckFailed,
+	}
+	for _, st := range states {
+		v := appsvc.AppViewItem{
+			ID: "a", Name: "demo", StatusKey: st, StatusLabel: st, PrimaryAction: "install",
+			PrimaryLabel: "安装", PrimaryEnabled: true, CanLaunch: st == appsvc.VSUpToDate, CanOpenDir: st == appsvc.VSUpToDate,
+		}
+		if st == appsvc.VSWaitingRoot {
+			v.PrimaryAction, v.PrimaryLabel = "root", "去确认"
+		}
+		if st == appsvc.VSCheckFailed {
+			v.PrimaryAction, v.PrimaryLabel = "recheck", "重试"
+		}
+		qs := quickActionsFor(v)
+		if len(qs) == 0 || len(qs) > 6 {
+			t.Fatalf("状态 %s 平铺操作数量异常: %d", st, len(qs))
+		}
+		seen := map[string]bool{}
+		for _, q := range qs {
+			if !q.icon.HasContent() || q.label == "" || q.tip == "" {
+				t.Fatalf("状态 %s 存在缺少图标/名称/悬浮提示的操作: %+v", st, q)
+			}
+			if seen[q.action] {
+				t.Fatalf("状态 %s 平铺操作重复: %s", st, q.action)
+			}
+			seen[q.action] = true
+		}
+	}
+
+	// 紧凑卡片状态文案与版本号去空格
+	if got := compactStatusLabel(appsvc.AppViewItem{StatusKey: appsvc.VSWaitingRoot, StatusLabel: "等待确认根目录"}); got != "待确认目录" {
+		t.Fatalf("compactStatusLabel 待确认目录文案不符: %q", got)
+	}
+	if got := compactVersionLabel(appsvc.AppViewItem{VersionDisplay: "1.2.0 → 1.2.3"}); got != "1.2.0→1.2.3" {
+		t.Fatalf("compactVersionLabel 去空格不符: %q", got)
+	}
+}

@@ -199,7 +199,7 @@ func (m *Model) renderInstallSettingsCard() {
 			ui.Column().Grow(1).Gap(4).Children(func() {
 				ui.Text("默认安装位置（上级目录）").FontSize(12).Color(m.pal.muted)
 				ui.Row().Gap(8).FillWidth().Items(ui.Center).Children(func() {
-					ui.TextField(&m.settingsForm.DefaultInstallRoot, "默认安装位置（上级目录）", "例如 D:\\Apps").Grow(1).Mono()
+					ui.TextField(&m.settingsForm.DefaultInstallRoot, "默认安装位置（上级目录）", "例如 D:\\Apps").Grow(1)
 					if ui.Button("浏览…").Small().Shrink(0).Clicked() {
 						initDir := strings.TrimSpace(m.settingsForm.DefaultInstallRoot)
 						ui.After(func() {
@@ -298,7 +298,7 @@ func (m *Model) renderNetworkSettingsCard() {
 			ui.Row().Gap(16).FillWidth().Children(func() {
 				ui.Column().Grow(1).Gap(4).Children(func() {
 					ui.Text("代理地址").FontSize(12).Color(m.pal.muted)
-					ui.TextField(&m.settingsForm.ProxyURL, "代理地址", "http://127.0.0.1:7890 或 socks5://127.0.0.1:7890").FillWidth().Mono()
+					ui.TextField(&m.settingsForm.ProxyURL, "代理地址", "http://127.0.0.1:7890 或 socks5://127.0.0.1:7890").FillWidth()
 					ui.Wrap("支持 http://、https://、socks5://；有用户名时可写 http://user@主机:端口").FontSize(12).Color(m.pal.muted).FillWidth()
 				})
 				ui.Column().Grow(1).Gap(4).Children(func() {
@@ -466,7 +466,7 @@ func (m *Model) renderToolsSettingsCard() {
 					})
 					// 手动覆盖输入框（指针指向固定结构体字段，地址跨帧稳定）
 					ptr := m.toolOverridePtr(t.ID)
-					ui.TextField(ptr, t.Name+" 手动覆盖路径", "留空自动检测").Width(cw[3]).Mono()
+					ui.TextField(ptr, t.Name+" 手动覆盖路径", "留空自动检测").Width(cw[3])
 					// 操作：浏览 .exe / 清除
 					ui.Row().Width(cw[4]).Gap(6).Items(ui.Center).Children(func() {
 						if ui.Button("浏览…").Small().Shrink(0).Clicked() {
@@ -520,7 +520,7 @@ func (m *Model) renderStorageSettingsCard() {
 		ui.Column().FillWidth().Gap(4).Children(func() {
 			ui.Text("数据目录（data\\）").FontSize(12).Color(m.pal.muted)
 			ui.Row().Gap(8).FillWidth().Items(ui.Center).Children(func() {
-				ui.TextField(&m.dataDirDisplay, "数据目录", "").Grow(1).ReadOnly(true).Mono()
+				ui.TextField(&m.dataDirDisplay, "数据目录", "").Grow(1).ReadOnly(true)
 				if ui.Button("复制路径").Small().Shrink(0).Clicked() {
 					if err := m.svc.CopyText(st.DataDir); err == nil {
 						m.showToast("info", "已复制数据目录路径", st.DataDir)

@@ -584,24 +584,30 @@ func viewModeLabel(mode string) string {
 	return "列表"
 }
 
+// listActionButtonSize 列表操作区单个图标按钮的边长（px）。
+const listActionButtonSize = 26
+
+// listActionRowWidth 列表行内操作区固定宽度：6 个常用图标 + 1 个「…」按钮（7 × 26 + 6 × 5 间距 + 余量）。
+const listActionRowWidth = 218.0
+
 // computeColumns 表头与列表行共用的列宽纯函数（§11.3）：软件弹性、版本/状态/操作定宽、路径弹性兜底。
 func computeColumns(w float32) [5]float32 {
 	const gap = 8.0
-	const actionW = 136.0
-	const verW = 118.0
-	const statusW = 124.0
+	const actionW = listActionRowWidth
+	const verW = 116.0
+	const statusW = 120.0
 	avail := w - 4*gap
-	sw := float32(avail) * 0.25
-	if sw < 150 {
-		sw = 150
+	sw := float32(avail) * 0.23
+	if sw < 132 {
+		sw = 132
 	}
 	pw := float32(avail) - sw - verW - statusW - actionW
 	if pw < 96 {
 		// 极窄时压缩软件列保住路径最小宽度
 		short := float32(96) - pw
 		sw -= short
-		if sw < 128 {
-			sw = 128
+		if sw < 116 {
+			sw = 116
 		}
 		pw = float32(avail) - sw - verW - statusW - actionW
 		if pw < 60 {

@@ -504,3 +504,72 @@ func TestDriverServiceEventBridgingThroughDelivery(t *testing.T) {
 		t.Fatal("PostServiceEvent 投递的任务完成 Toast 应在 Pump 后显示")
 	}
 }
+
+func tooltipTextOnLayer(d *app.Driver) string {
+	var parts []string
+	for _, l := range d.Snapshot().Labels {
+		if l.Layer == ui.TooltipLayer {
+			parts = append(parts, l.Value)
+		}
+	}
+	return strings.Join(parts, "\n")
+}
+
+func TestDriverListIconActionsTooltipsAndCompactGrid(t *testing.T) {
+	mb := newMockBackend()
+	mb.addSampleViews(t)
+	m := NewModel(mb, &app.Delivery{})
+	d := newUIDriver(t, m, 1120, 720)
+	m.detailExpanded = false // 折叠底部详情区，确保详情区「启动」文字按钮不参与命中
+	pumpPaint(t, d, 2)
+
+	// 1. 列表行平铺主/次图标：点击 fzf（c-ok）行的「启动」主操作图标触发启动
+	clickLabelExact(t, d, "启动")
+	pumpPaint(t, d, 2)
+	if len(mb.launchCalls) != 1 || mb.launchCalls[0] != "c-ok" {
+		t.Fatalf("点击行内「启动」图标应精确启动 c-ok: %v", mb.launchCalls)
+	}
+
+	// 2. 鼠标悬浮「编辑 Pot」图标应显示悬浮说明气泡
+	b, ok := findHitLabel(d, "编辑 Pot")
+	if !ok {
+		t.Fatalf("未找到「编辑 Pot」图标按钮: %v", listHitLabels(d))
+	}
+	if err := d.Move(b.X+b.Width/2, b.Y+b.Height/2); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Advance(2 * time.Second); err != nil {
+		t.Fatal(err)
+	}
+	pumpPaint(t, d, 3)
+	if tip := tooltipTextOnLayer(d); !strings.Contains(tip, "编辑软件设置") {
+		t.Fatalf("悬浮在编辑图标上应显示说明气泡，实际 Tooltip 文本: %q", tip)
+	}
+	_ = d.Leave()
+	pumpPaint(t, d, 1)
+
+	// 3. 切到紧凑网格：选择状态保持，卡片有快捷操作按钮，点击「启动 fzf」图标启动 fzf
+	clickLabelExact(t, d, "网格")
+	pumpPaint(t, d, 2)
+	if m.viewMode != "grid" {
+		t.Fatalf("应切到网格模式: %s", m.viewMode)
+	}
+	clickLabelExact(t, d, "启动 fzf")
+	pumpPaint(t, d, 2)
+	if len(mb.launchCalls) != 2 || mb.launchCalls[1] != "c-ok" {
+		t.Fatalf("紧凑网格「启动 fzf」图标应触发 c-ok 启动: %v", mb.launchCalls)
+	}
+
+	// 4. 紧凑卡片 … 按钮可打开完整菜单并执行「复制路径」（与列表右键同源）
+	clickLabelExact(t, d, "更多操作 Pot")
+	pumpPaint(t, d, 2)
+	if !*m.menuPtrForApp("a-upd") {
+		t.Fatal("紧凑网格卡片 … 点击后菜单应打开")
+	}
+	// a-upd 有更新菜单中不含复制路径，含「打开安装目录」
+	clickLabelExact(t, d, "查看 Release 说明")
+	pumpPaint(t, d, 2)
+	if !m.releaseModalOpen {
+		t.Fatal("紧凑网格 … 菜单中的「查看 Release 说明」应打开 Release 弹窗")
+	}
+}

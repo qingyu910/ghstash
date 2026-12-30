@@ -38,6 +38,10 @@
 
 ![设置页](docs/screenshots/07-settings.png)
 
+添加软件（单体 EXE 直通，免 7-Zip）：
+
+![单体 EXE 直通](docs/screenshots/08-modal-direct-exe.png)
+
 ## 🚀 快速开始
 
 1. **环境要求**：Windows 10 / 11（x64 或 ARM64），普通用户权限即可。

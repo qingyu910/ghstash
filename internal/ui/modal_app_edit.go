@@ -271,7 +271,7 @@ func (m *Model) renderFormModalBody() {
 			ui.Row().Gap(14).FillWidth().Children(func() {
 				ui.Column().Grow(1).Gap(4).Children(func() {
 					ui.Text("GitHub 仓库地址 *").FontSize(12).Color(m.pal.text2)
-					ui.TextField(&m.formDraft.Repo, "GitHub 仓库地址 *", "https://github.com/owner/repo").FillWidth().Mono()
+					ui.TextField(&m.formDraft.Repo, "GitHub 仓库地址 *", "https://github.com/owner/repo").FillWidth()
 					hint, tone := repoHintForInput(m.formDraft.Repo)
 					col := m.pal.muted
 					if tone == "success" {
@@ -314,7 +314,7 @@ func (m *Model) renderFormModalBody() {
 						ui.Column().Grow(1).Gap(4).Children(func() {
 							ui.Text("上级目录").FontSize(12).Color(m.pal.muted)
 							ui.Row().Gap(6).FillWidth().Items(ui.Center).Children(func() {
-								ui.TextField(&m.formCustomRoot, "上级目录", "例如 D:\\Apps").Grow(1).Mono()
+								ui.TextField(&m.formCustomRoot, "上级目录", "例如 D:\\Apps").Grow(1)
 								if ui.Button("浏览…").Small().Shrink(0).Clicked() {
 									initDir := m.formCustomRoot
 									ui.After(func() {
@@ -409,7 +409,7 @@ func (m *Model) renderFormAdvanced(gs domain.Settings) {
 		ui.Row().Gap(12).FillWidth().Children(func() {
 			ui.Column().Grow(1).Gap(4).Children(func() {
 				ui.Text("附加包含关键词").FontSize(12).Color(m.pal.muted)
-				ui.TextField(&m.formDraft.IncludeKeywordsText, "附加包含关键词", "如 portable, x64|amd64").FillWidth().Mono()
+				ui.TextField(&m.formDraft.IncludeKeywordsText, "附加包含关键词", "如 portable, x64|amd64").FillWidth()
 				ui.Text("逗号分隔表示同时满足，竖线 | 表示任一满足").FontSize(12).Color(m.pal.muted).Ellipsis()
 			})
 			ui.Column().Grow(1).Gap(4).Children(func() {
@@ -427,7 +427,7 @@ func (m *Model) renderFormAdvanced(gs domain.Settings) {
 			})
 			ui.Column().Grow(1).Gap(4).Children(func() {
 				ui.Text("额外保留路径").FontSize(12).Color(m.pal.muted)
-				ui.TextField(&m.formDraft.PreserveExtraPathsText, "额外保留路径", "如 config, data（相对路径，逗号分隔）").FillWidth().Mono()
+				ui.TextField(&m.formDraft.PreserveExtraPathsText, "额外保留路径", "如 config, data（相对路径，逗号分隔）").FillWidth()
 			})
 		})
 		ui.Row().Gap(12).FillWidth().Children(func() {
@@ -437,7 +437,7 @@ func (m *Model) renderFormAdvanced(gs domain.Settings) {
 				if m.fPkgSel == domain.PkgExeOnly || m.fExtSel == domain.ExtractorNone {
 					lfHint = "默认 <软件名称>.exe；直通时可填 bin/tool.exe 改名"
 				}
-				ui.TextField(&m.formDraft.LaunchFile, "启动文件（相对路径，可选）", lfHint).FillWidth().Mono()
+				ui.TextField(&m.formDraft.LaunchFile, "启动文件（相对路径，可选）", lfHint).FillWidth()
 			})
 			ui.Column().Grow(1).Gap(4).Children(func() {
 				ui.Text("便携启动").FontSize(12).Color(m.pal.muted)
