@@ -1,0 +1,18 @@
+{
+  "after_6_rounds_check_goroutines": 2,
+  "baseline_goroutines": 2,
+  "baseline_heap_mb": 61.41914367675781,
+  "delta_goroutines": 0,
+  "final_goroutines": 2,
+  "final_heap_mb": 61.52314758300781,
+  "rounds_3_big_goroutines": [
+    2,
+    2,
+    2
+  ],
+  "rounds_3_big_heap_mb": [
+    61.456443786621094,
+    61.510719299316406,
+    61.52302551269531
+  ]
+}

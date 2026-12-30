@@ -1,0 +1,43 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "init_and_real_window_paint",
+      "ok": true,
+      "detail": "paintCount=5 initDone=true tools=3"
+    },
+    {
+      "name": "theme_dark_light_redraw",
+      "ok": true,
+      "detail": "浅色重绘=true 切回深色=true paintCount=9"
+    },
+    {
+      "name": "add_form_auto_name_and_disk_persist",
+      "ok": true,
+      "detail": "名称自动跟随=true 表单保存=true apps.json落盘=true"
+    },
+    {
+      "name": "config_toml_comments_preserved_and_secret_free",
+      "ok": true,
+      "detail": "注释保留=true 无密钥明文=true"
+    },
+    {
+      "name": "three_tabs_navigation",
+      "ok": true,
+      "detail": "任务页=true 设置页=true 回列表=true"
+    },
+    {
+      "name": "tray_hide_delivery_restore",
+      "ok": true,
+      "detail": "Hide成功=true 隐藏期间del.Post执行=true 恢复显示=true"
+    },
+    {
+      "name": "post_rejected_after_close",
+      "ok": true,
+      "detail": "窗口关闭后 del.Post 返回 false，后台协程安全退出"
+    }
+  ],
+  "post_after_close_refused": true,
+  "tray_item_removed": true,
+  "duration_ms": 789
+}

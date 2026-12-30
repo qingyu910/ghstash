@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- GhStash brand icon (selected option 10: 雾蓝立体封箱 / Flat Parcel Cube) -->
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="#24333f"/>
+  <polygon points="128,56 224,100 128,144 32,100" fill="#eef3f5"/>
+      <polygon points="32,100 128,144 128,212 32,168" fill="#b7c7cf"/>
+      <polygon points="224,100 128,144 128,212 224,168" fill="#8ea4af"/>
+      <polygon points="102,69 198,113 184,119 88,75" fill="#4fae9b"/>
+      <polygon points="102,125 88,119 88,180 102,186" fill="#4fae9b" opacity="0"/>
+      <polygon points="184,119 198,113 198,172 184,179" fill="#4fae9b"/>
+</svg>

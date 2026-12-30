@@ -1,0 +1,79 @@
+{
+  "drawio-nsis": {
+    "key": "drawio-nsis",
+    "repo": "jgraph/drawio-desktop",
+    "tag": "v33.0.9",
+    "asset_name": "draw.io-33.0.9-windows-installer.exe",
+    "size": 146514816,
+    "digest": "sha256:6f5ade6338226f7d53cf57875b2324db7d603475f069b7529afb08f97267a3fb",
+    "sha256_hex": "6f5ade6338226f7d53cf57875b2324db7d603475f069b7529afb08f97267a3fb",
+    "found": true,
+    "local_basename": "draw.io-33.0.9-windows-installer.exe"
+  },
+  "drawio-portable": {
+    "key": "drawio-portable",
+    "repo": "jgraph/drawio-desktop",
+    "tag": "v33.0.9",
+    "asset_name": "draw.io-arm64-33.0.9-windows-arm64-no-installer.exe",
+    "size": 129021344,
+    "digest": "sha256:438e136feb31d549ef2ec0201f6e475387f823302a871fa64f05500f7c9e73be",
+    "sha256_hex": "438e136feb31d549ef2ec0201f6e475387f823302a871fa64f05500f7c9e73be",
+    "found": true,
+    "local_basename": "draw.io-arm64-33.0.9-windows-arm64-no-installer.exe"
+  },
+  "drawio-zip": {
+    "key": "drawio-zip",
+    "repo": "jgraph/drawio-desktop",
+    "tag": "v33.0.9",
+    "asset_name": "draw.io-33.0.9-windows.zip",
+    "size": 183701726,
+    "digest": "sha256:699fe8b0755f94979fc12f160faba1421e663ee4f7c67bcff08366a2b3c1d60b",
+    "sha256_hex": "699fe8b0755f94979fc12f160faba1421e663ee4f7c67bcff08366a2b3c1d60b",
+    "found": true,
+    "local_basename": "draw.io-33.0.9-windows.zip"
+  },
+  "fzf-flat": {
+    "key": "fzf-flat",
+    "repo": "junegunn/fzf",
+    "tag": "v0.77.0",
+    "asset_name": "fzf-0.77.0-windows_amd64.zip",
+    "size": 2664830,
+    "digest": "sha256:1b2336e0bc52dad38772a1139f6fdd902cf8bd660f2fd0a955e4c504029b4dfc",
+    "sha256_hex": "1b2336e0bc52dad38772a1139f6fdd902cf8bd660f2fd0a955e4c504029b4dfc",
+    "found": true,
+    "local_basename": "fzf-0.77.0-windows_amd64.zip"
+  },
+  "mpvnet-inno": {
+    "key": "mpvnet-inno",
+    "repo": "mpvnet-player/mpv.net",
+    "tag": "v7.1.2.0",
+    "asset_name": "mpv.net-v7.1.2.0-setup-x64.exe",
+    "size": 38021649,
+    "digest": "sha256:d9ad12a9bc007576506eb632bef0d79389eb0c25d113ab4e22dcb75e386b81d7",
+    "sha256_hex": "d9ad12a9bc007576506eb632bef0d79389eb0c25d113ab4e22dcb75e386b81d7",
+    "found": true,
+    "local_basename": "mpv.net-v7.1.2.0-setup-x64.exe"
+  },
+  "pot-nsis": {
+    "key": "pot-nsis",
+    "repo": "pot-app/pot-desktop",
+    "tag": "3.0.7",
+    "asset_name": "pot_3.0.7_x64-setup.exe",
+    "size": 34105974,
+    "digest": "",
+    "sha256_hex": "0a6ac5309bfc41234d58cf6615a779c66d167d3a0da5542a0de2ea118fc6bc56",
+    "found": true,
+    "local_basename": "pot_3.0.7_x64-setup.exe"
+  },
+  "ripgrep": {
+    "key": "ripgrep",
+    "repo": "BurntSushi/ripgrep",
+    "tag": "16.0.0",
+    "asset_name": "ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+    "size": 1782487,
+    "digest": "sha256:f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931",
+    "sha256_hex": "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931",
+    "found": true,
+    "local_basename": "ripgrep-16.0.0-x86_64-pc-windows-msvc.zip"
+  }
+}

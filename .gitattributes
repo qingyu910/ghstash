@@ -1,0 +1,11 @@
+# 源码与文本文件统一按 LF 存储和检出
+* text=auto eol=lf
+
+# Windows 批处理必须 CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# 二进制资源原样存储
+*.png binary
+*.ico binary
+*.exe binary

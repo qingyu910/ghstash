@@ -1,0 +1,13 @@
+[app]
+name = "GhStash"
+id = "app.ghstash"
+version = "0.1.0"
+executable = "ghstash"
+package = "./cmd/ghstash"
+icon = "assets/app.ico"
+
+[windows]
+publisher = "ghstash"
+
+[build]
+out = "dist/ghstash.exe"

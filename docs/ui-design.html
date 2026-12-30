@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub 软件管理 · UI 高保真交互原型（定稿版）</title>
+<style>
+  :root, [data-theme="dark"] {
+    --page-bg: #141517; --window-bg: #1a1b1e; --bg: #17181b;
+    --surface: #202125; --surface-2: #28292e; --surface-3: #32333a;
+    --input-bg: #17181b;
+    --border: #35373d; --border-strong: #4c4f57;
+    --text: #e8e8ea; --text-2: #c4c6cb; --muted: #9699a1;
+    --accent: #62b6ab; --accent-solid: #2a766f; --accent-hover: #23625c;
+    --accent-bg: rgba(98, 182, 171, 0.11); --accent-border: rgba(98, 182, 171, 0.38);
+    --on-accent: #ffffff; --selected-bg: rgba(98, 182, 171, 0.10);
+    --success: #72c493; --success-bg: rgba(114, 196, 147, 0.10); --success-border: rgba(114, 196, 147, 0.25);
+    --warning: #e2b35e; --warning-bg: rgba(226, 179, 94, 0.10); --warning-border: rgba(226, 179, 94, 0.26);
+    --danger: #f08580; --danger-bg: rgba(240, 133, 128, 0.10); --danger-border: rgba(240, 133, 128, 0.26);
+    --danger-solid: #c42b1c; --danger-hover: #a82418;
+    --info: #62b6ab; --info-bg: rgba(98, 182, 171, 0.10); --info-border: rgba(98, 182, 171, 0.24);
+    --scrim: rgba(0, 0, 0, 0.58); --shadow: 0 12px 32px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.22);
+    --log-bg: #141518; --log-text: #d0d3d8;
+    --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  [data-theme="light"] {
+    --page-bg: #e9eae6; --window-bg: #f5f5f2; --bg: #ffffff;
+    --surface: #ffffff; --surface-2: #f3f3f0; --surface-3: #e7e7e2;
+    --input-bg: #ffffff;
+    --border: #dcdcd5; --border-strong: #b9bcb4;
+    --text: #1d1e20; --text-2: #3e4046; --muted: #666971;
+    --accent: #1d6d64; --accent-solid: #246f67; --accent-hover: #1b5b54;
+    --accent-bg: rgba(29, 109, 100, 0.08); --accent-border: rgba(29, 109, 100, 0.34);
+    --on-accent: #ffffff; --selected-bg: rgba(29, 109, 100, 0.08);
+    --success: #1d7541; --success-bg: rgba(29, 117, 65, 0.09); --success-border: rgba(29, 117, 65, 0.24);
+    --warning: #8a5708; --warning-bg: rgba(175, 115, 15, 0.10); --warning-border: rgba(175, 115, 15, 0.26);
+    --danger: #c42b1c; --danger-bg: rgba(196, 43, 28, 0.08); --danger-border: rgba(196, 43, 28, 0.24);
+    --danger-solid: #c42b1c; --danger-hover: #a82418;
+    --info: #1d6d64; --info-bg: rgba(29, 109, 100, 0.08); --info-border: rgba(29, 109, 100, 0.22);
+    --scrim: rgba(20, 22, 24, 0.36); --shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+    --log-bg: #f4f4f1; --log-text: #26282c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--window-bg); color: var(--text); font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.48; }
+  ::selection { background: var(--accent-bg); }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .tiny { font-size: 11px; }
+  .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wrap-any { overflow-wrap: anywhere; word-break: break-all; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .grow { flex: 1 1 auto; min-width: 0; }
+  .sep-v { width: 1px; align-self: stretch; background: var(--border); margin: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .ico { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; vertical-align: -3px; }
+
+  /* Prototype-only control bar: always dark, visually separate from the app window */
+  .proto-bar { position: sticky; top: 0; z-index: 60; background: #101114; color: #d4d6dc; border-bottom: 1px solid #2c2e34; padding: 7px 14px; font-size: 12px; }
+  .proto-bar-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .proto-tag { font-weight: 500; color: #e2b35e; background: rgba(226, 179, 94, 0.10); border: 1px solid rgba(226, 179, 94, 0.28); padding: 1px 7px; border-radius: 3px; white-space: nowrap; }
+  .proto-bar .muted { color: #92969f; }
+  .proto-bar .sep-v { background: #32353d; margin: 0 3px; }
+  .proto-bar .btn { background: #1b1d22; border-color: #343740; color: #d4d6dc; }
+  .proto-bar .btn:hover:not(:disabled) { background: #262931; border-color: #4b4f5b; }
+  .proto-bar .btn-primary { background: #2a766f; border-color: #2a766f; color: #fff; }
+  .proto-bar select { background: #17191d; border-color: #343740; color: #d4d6dc; border-radius: 4px; padding: 4px 8px; font-size: 12px; }
+
+  /* Desktop app window fills the space below the prototype bar */
+  .app-shell { background: var(--window-bg); min-height: calc(100vh - 46px); }
+  .app-header { display: flex; align-items: center; gap: 14px; padding: 8px 18px; min-height: 54px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+  .app-logo { width: 26px; height: 26px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent-border); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .app-title { font-size: 14px; font-weight: 600; }
+  .nav-tabs { display: flex; gap: 2px; margin-left: 6px; align-self: stretch; }
+  .nav-tab { border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 0; font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
+  .nav-tab:hover { background: var(--surface-2); color: var(--text); }
+  .nav-tab.active { background: transparent; color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+  .tab-count { min-width: 18px; height: 17px; padding: 0 5px; border-radius: 3px; background: var(--surface-3); color: var(--text-2); font-size: 11px; line-height: 17px; text-align: center; font-family: var(--mono); }
+  .net-pill { border: 1px solid var(--border); background: transparent; border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+  .net-pill:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .net-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
+  .net-dot.warn { background: var(--warning); }
+
+  .main { padding: 14px 18px 18px; min-height: 620px; max-width: 1800px; margin: 0 auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 5px 11px; border-radius: 4px; font-size: 12.5px; line-height: 1.45; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+  .btn:focus-visible, .nav-tab:focus-visible, .net-pill:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+  .btn-primary { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); font-weight: 500; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-danger { background: var(--danger-solid); border-color: var(--danger-solid); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-hover); border-color: var(--danger-hover); }
+  .btn-danger-soft { background: transparent; border-color: var(--danger-border); color: var(--danger); }
+  .btn-danger-soft:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); }
+  .btn-soft-primary { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+  .btn-soft-primary:hover:not(:disabled) { background: var(--accent-bg); border-color: var(--accent); }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); border-color: transparent; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 4px; }
+  .btn-xs { padding: 2px 8px; font-size: 11.5px; border-radius: 4px; }
+  .btn-link { border: none; background: none; color: var(--accent); padding: 3px 4px; text-decoration: none; font-size: 12.5px; }
+  .btn-link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; background: none; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; padding: 2px; background: var(--surface-2); gap: 2px; }
+  .seg button { border: none; background: transparent; color: var(--muted); padding: 3px 11px; border-radius: 3px; font-size: 12px; }
+  .seg button.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.14); }
+
+  input[type="text"], input[type="password"], input[type="search"], input[type="number"], select, textarea {
+    background: var(--input-bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; padding: 6px 9px; font-size: 12.5px; outline: none; min-width: 0;
+  }
+  input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--border-strong); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: none; outline: 1px solid var(--accent); outline-offset: 0; }
+  input.invalid { border-color: var(--danger-solid); }
+  textarea { resize: vertical; }
+  label { font-size: 12px; color: var(--text-2); }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field-hint { font-size: 11.5px; color: var(--muted); }
+  .field-err { font-size: 12px; color: var(--danger); padding: 8px 10px; background: var(--danger-bg); border-left: 3px solid var(--danger-solid); border-radius: 3px; }
+  .check-line { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text); cursor: pointer; }
+  .check-line input { accent-color: var(--accent-solid); width: 14px; height: 14px; margin: 0; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 3px; font-size: 11.5px; white-space: nowrap; line-height: 1.5; border: 1px solid transparent; }
+  .b-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+  .b-success { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+  .b-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+  .b-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .b-muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+
+  .progress { height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; position: relative; min-width: 60px; width: 100%; }
+  .progress > i { display: block; height: 100%; background: var(--accent-solid); transition: width .25s ease; }
+  .progress.indet > i { position: absolute; width: 38%; left: -38%; animation: indet 1.3s ease-in-out infinite; }
+  @keyframes indet { 0% { left: -38%; } 100% { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .progress.indet > i { animation: none; left: 20%; } }
+
+  .alert { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-radius: 4px; border: 1px solid var(--border); border-left-width: 3px; margin-bottom: 12px; font-size: 12.5px; background: var(--surface); color: var(--text); }
+  .alert .small { color: var(--text-2); }
+  .alert-warn { border-left-color: var(--warning); }
+  .alert-danger { border-left-color: var(--danger-solid); }
+  .alert-info { border-left-color: var(--accent); }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 8px 12px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .metric-card:hover { border-color: var(--border-strong); }
+  .metric-card.active { border-color: var(--accent); background: var(--selected-bg); box-shadow: inset 3px 0 0 var(--accent); }
+  .metric-label { font-size: 12.5px; color: var(--text-2); }
+  .metric-card.active .metric-label { color: var(--accent); font-weight: 500; }
+  .metric-num { font-size: 18px; font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; font-family: var(--mono); color: var(--text); }
+
+  .app-list { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--surface); }
+  .list-grid { display: grid; grid-template-columns: minmax(170px, 1.45fr) 145px 150px minmax(150px, 1.25fr) 138px; gap: 12px; align-items: center; }
+  .list-head { padding: 0 12px; height: 34px; background: var(--surface-2); color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--border); }
+  .list-row { padding: 9px 12px; background: var(--surface); border-bottom: 1px solid var(--border); cursor: pointer; min-height: 56px; }
+  .list-row:last-child { border-bottom: none; }
+  .list-row:hover { background: var(--surface-2); }
+  .list-row.selected { background: var(--selected-bg); box-shadow: inset 2px 0 0 var(--accent); }
+  .app-name { font-weight: 600; font-size: 13px; }
+  .repo-sub { font-size: 11.5px; color: var(--muted); }
+  .path-planned { color: var(--muted); }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .app-card { border: 1px solid var(--border); border-radius: 4px; background: var(--surface); padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; height: 206px; cursor: pointer; }
+  .app-card:hover { border-color: var(--border-strong); }
+  .app-card.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface); }
+  .card-path { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .status-slot { height: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding-top: 1px; }
+  .status-slot .progress { max-width: 100%; }
+  .card-bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+  .detail-panel { margin-top: 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); padding: 10px 14px; }
+  .kv-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px 16px; margin-top: 10px; font-size: 12px; }
+  .kv-k { color: var(--muted); margin-right: 6px; }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .chip { display: inline-block; padding: 1px 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-family: var(--mono); font-size: 11px; }
+
+  .card { border: 1px solid var(--border); border-radius: 4px; background: var(--surface); padding: 13px 15px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
+  .card-title { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.55; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .flash { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+  /* Modals */
+  .modal-backdrop { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+  .modal { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: var(--shadow); width: 100%; max-width: 720px; max-height: calc(100vh - 40px); display: flex; flex-direction: column; overflow: hidden; }
+  .modal.wide { max-width: 960px; }
+  .modal.narrow { max-width: 560px; }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 13px 18px 11px; border-bottom: 1px solid var(--border); }
+  .modal-title { font-size: 15px; font-weight: 600; }
+  .modal-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .modal-body { padding: 14px 18px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+  .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--border); background: var(--surface-2); flex-wrap: wrap; }
+  .modal-foot-left { margin-right: auto; display: flex; align-items: center; gap: 8px; }
+  details.adv { border: 1px solid var(--border); border-radius: 4px; background: var(--surface); padding: 8px 12px; }
+  details.adv summary { cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+  .box { border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2); padding: 10px 12px; font-size: 12px; }
+  .box-accent { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; background: var(--surface-2); padding: 10px 12px; font-size: 12px; }
+  .radio-card { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--border); border-radius: 4px; padding: 9px 11px; cursor: pointer; background: var(--surface); }
+  .radio-card:hover { border-color: var(--border-strong); }
+  .radio-card.checked { border-color: var(--accent); background: var(--accent-bg); }
+  .radio-card input { margin-top: 3px; accent-color: var(--accent-solid); flex-shrink: 0; }
+
+  .proto-inline { border: 1px dashed var(--border-strong); border-radius: 4px; background: transparent; padding: 6px 10px; font-size: 12px; color: var(--muted); }
+
+  .sys-dialog { border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); box-shadow: 0 6px 20px rgba(0,0,0,0.22); max-width: 480px; margin: 6px auto 10px; overflow: hidden; }
+  .sys-dialog-head { padding: 8px 12px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 12.5px; background: var(--surface-2); }
+  .sys-dialog-body { padding: 14px; font-size: 13px; line-height: 1.6; }
+  .sys-dialog-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 10px; background: var(--surface); }
+  .sys-dialog-foot .btn { min-width: 82px; }
+
+  .root-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px; min-height: 320px; }
+  .tree-pane, .file-pane { border: 1px solid var(--border); border-radius: 4px; background: var(--input-bg); overflow: hidden; display: flex; flex-direction: column; }
+  .pane-head { padding: 7px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .tree-scroll { overflow: auto; max-height: 320px; padding: 4px; flex: 1; }
+  .tree-item { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 12.5px; min-height: 28px; color: var(--text); }
+  .tree-item:hover { background: var(--surface-2); }
+  .tree-item.selected { background: var(--selected-bg); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); font-weight: 500; }
+  .tree-ico { color: var(--muted); display: inline-flex; flex-shrink: 0; }
+  .tree-item.selected .tree-ico { color: var(--accent); }
+  .chev { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border: none; background: none; color: var(--muted); padding: 0; flex-shrink: 0; border-radius: 2px; }
+  .chev:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+  .chev-spacer { width: 16px; height: 16px; flex-shrink: 0; }
+  .file-scroll { overflow: auto; max-height: 238px; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  .mini-table th { text-align: left; color: var(--muted); font-weight: 400; padding: 6px 8px; background: var(--surface-2); position: sticky; top: 0; border-bottom: 1px solid var(--border); }
+  .mini-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+  .stage-steps { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+  .stage-steps span.done { color: var(--success); }
+  .stage-steps span.cur { color: var(--accent); font-weight: 600; }
+
+  .menu-pop { position: fixed; z-index: 220; min-width: 220px; max-height: calc(100vh - 16px); overflow-y: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px; box-shadow: var(--shadow); padding: 4px; }
+  .menu-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; text-align: left; border: none; background: transparent; color: var(--text); padding: 6px 10px; border-radius: 3px; font-size: 12.5px; }
+  .menu-item:hover:not(:disabled) { background: var(--surface-2); }
+  .menu-item.danger { color: var(--danger); }
+  .menu-sep { height: 1px; background: var(--border); margin: 4px 4px; }
+
+  #toasts { position: fixed; right: 18px; bottom: 18px; z-index: 300; display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+  .toast { background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 4px; padding: 10px 12px; box-shadow: var(--shadow); font-size: 12.5px; display: flex; align-items: flex-start; gap: 10px; }
+  .toast.success { border-left-color: var(--success); }
+  .toast.warning { border-left-color: var(--warning); }
+  .toast.danger { border-left-color: var(--danger-solid); }
+
+  .log-pre { background: var(--log-bg); color: var(--log-text); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; line-height: 1.6; padding: 11px 12px; border-radius: 4px; margin: 0; max-height: 260px; overflow: auto; white-space: pre-wrap; }
+  .release-md h3 { margin: 12px 0 6px; font-size: 13.5px; }
+  .release-md p, .release-md li { font-size: 13px; color: var(--text-2); }
+  .release-md pre { background: var(--bg); border: 1px solid var(--border); padding: 9px 10px; border-radius: 4px; font-family: var(--mono); font-size: 12px; overflow: auto; }
+  .click-copy { cursor: pointer; }
+  .click-copy:hover { color: var(--accent); }
+  .dirty-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--warning); margin-right: 6px; vertical-align: middle; }
+
+  @media (max-width: 1040px) {
+    .list-grid { grid-template-columns: minmax(150px, 1.4fr) 135px 140px 130px; }
+    .col-path { display: none; }
+    .kv-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (min-width: 1400px) {
+    .cards-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .grid-2, .grid-3, .summary-grid, .root-layout { grid-template-columns: 1fr; }
+    .list-grid { grid-template-columns: minmax(130px, 1fr) 120px 110px; }
+    .col-ver { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="proto-bar-inner">
+    <span class="proto-tag">原型预览</span><span class="tiny muted">非应用界面</span>
+    <label for="scenarioSelect" class="muted">全局横幅</label>
+    <select id="scenarioSelect" title="切换顶部全局异常/提示横幅场景">
+      <option value="default">常规状态（无横幅）</option>
+      <option value="no7z">7z 核心解包工具缺失</option>
+      <option value="configParse">config.toml 格式错误（用内存配置运行）</option>
+      <option value="dataWrite">data 目录无写入权限（阻断）</option>
+      <option value="extConflict">外部手改 config.toml 与未保存设置冲突</option>
+      <option value="rateLimit">GitHub API 匿名限额耗尽</option>
+      <option value="crashRecovery">上次更新中断，已自动恢复原版本</option>
+    </select>
+    <span class="sep-v"></span>
+    <span class="muted">弹窗</span>
+    <button type="button" class="btn btn-xs" data-direct="add">添加软件</button>
+    <button type="button" class="btn btn-xs" data-direct="root">根目录确认</button>
+    <button type="button" class="btn btn-xs" data-direct="rename">改名路径</button>
+    <button type="button" class="btn btn-xs" data-direct="process">运行占用</button>
+    <button type="button" class="btn btn-xs" data-direct="uninstall">卸载</button>
+    <button type="button" class="btn btn-xs" data-direct="rollback">回滚</button>
+    <button type="button" class="btn btn-xs" data-direct="unmanaged">非空目录</button>
+    <button type="button" class="btn btn-xs" data-direct="release">Release</button>
+    <div class="grow"></div>
+    <span class="tiny muted" title="原型视图偏好保存在浏览器 localStorage；正式版首次默认列表，偏好记入 state.json 的 main_view_mode。单击选中行，双击不触发安装。">默认网格仅供预览 · 单击选中</span>
+    <button type="button" class="btn btn-xs" id="protoThemeBtn" title="切换深/浅色主题预览">切换浅色</button>
+  </div>
+</div>
+
+<div class="app-shell" id="appShell">
+  <header class="app-header">
+    <div class="row" style="gap:8px">
+      <span class="app-logo" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="5" rx="1"/><path d="M4.5 8.5v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-10"/><path d="M10 12.5h4"/></svg>
+      </span>
+      <span class="app-title">GitHub 软件管理</span>
+    </div>
+    <nav class="nav-tabs" role="tablist" aria-label="主导航">
+      <button type="button" class="nav-tab active" data-tab="apps" role="tab" aria-selected="true">软件列表</button>
+      <button type="button" class="nav-tab" data-tab="tasks" role="tab" aria-selected="false">任务与日志 <span id="navTaskCount" class="tab-count">2</span></button>
+      <button type="button" class="nav-tab" data-tab="settings" role="tab" aria-selected="false">设置</button>
+    </nav>
+    <div class="grow"></div>
+    <button type="button" class="net-pill" id="netPill" title="查看网络与代理状态">
+      <span class="net-dot" id="netDot"></span><span id="netPillText">跟随系统代理 · GitHub 正常 · 额度 58/60</span>
+    </button>
+    <button type="button" class="btn btn-sm btn-ghost" id="themeBtn" title="切换深色/浅色主题">浅色</button>
+  </header>
+
+  <main class="main">
+    <div id="banners"></div>
+
+    <!-- View 1: Software list -->
+    <section id="view-apps" aria-label="软件列表">
+      <div class="row" style="flex-wrap:wrap; margin-bottom:12px; gap:8px">
+        <input type="search" id="searchInput" placeholder="搜索名称或 owner/repo…（Ctrl+F）" style="width:230px" aria-label="搜索软件">
+        <select id="statusFilter" aria-label="状态筛选" style="width:132px">
+          <option value="all">全部</option>
+          <option value="update">有更新</option>
+          <option value="new">未安装</option>
+          <option value="issue">需处理与异常</option>
+          <option value="ok">已是最新</option>
+        </select>
+        <span class="seg" role="group" aria-label="视图模式">
+          <button type="button" id="btnViewList">列表</button>
+          <button type="button" class="active" id="btnViewGrid">网格</button>
+        </span>
+        <div class="grow"></div>
+        <button type="button" class="btn" id="updateAllBtn">更新全部可更新</button>
+        <button type="button" class="btn" id="checkAllBtn">检查全部更新</button>
+        <button type="button" class="btn btn-primary" id="addBtn">+ 添加软件</button>
+      </div>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div id="appsContainer"></div>
+      <div id="detailPanel" class="detail-panel"></div>
+    </section>
+
+    <!-- View 2: Tasks & logs -->
+    <section id="view-tasks" style="display:none" aria-label="任务与日志">
+      <div class="row" style="margin-bottom:10px; flex-wrap:wrap">
+        <span style="font-weight:600; font-size:14px">正在执行与等待处理</span>
+        <span class="badge b-info" id="activeTaskBadge">2 项</span>
+        <div class="grow"></div>
+        <span class="tiny muted">等待确认根目录或等待关闭程序的任务不占用并发名额</span>
+      </div>
+      <div id="activeTasksList" class="col" style="margin-bottom:16px"></div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="row" style="margin-bottom:10px; flex-wrap:wrap">
+          <span style="font-weight:600; font-size:13.5px">最近记录</span>
+          <select id="historyFilter" style="margin-left:4px">
+            <option value="all">全部记录</option><option value="fail">仅失败与取消</option><option value="change">仅安装更新</option>
+          </select>
+          <span class="tiny muted" style="margin-left:auto">检查成功只更新“最后检查时间”，不写入历史记录</span>
+        </div>
+        <div class="app-list" style="overflow-x:auto">
+          <div style="min-width:640px">
+            <div class="list-grid list-head" style="grid-template-columns:100px 1.3fr 1.2fr 72px 116px">
+              <span>时间</span><span>软件与动作</span><span>结果</span><span>耗时</span><span>操作</span>
+            </div>
+            <div id="historyRows"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="flex-wrap:wrap; margin-bottom:10px">
+          <span style="font-weight:600">日志与错误详情</span>
+          <span class="muted small" id="logTitle">—</span>
+          <div class="grow"></div>
+          <button type="button" class="btn btn-sm" id="copyDiagBtn">复制诊断信息（已脱敏）</button>
+          <button type="button" class="btn btn-sm" id="openLogDirBtn">打开日志目录</button>
+        </div>
+        <div id="structuredError"></div>
+        <pre class="log-pre" id="logPre"></pre>
+      </div>
+    </section>
+
+    <!-- View 3: Settings -->
+    <section id="view-settings" style="display:none" aria-label="设置">
+      <div class="col" style="gap:12px">
+        <div class="card" id="cardInstallSettings">
+          <div class="card-title">安装与更新</div>
+          <div class="card-sub">仅影响尚未安装的软件。已安装软件继续更新到其实际安装目录；修改名称或上级位置导致目录变化时，会当场询问如何处理。</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="sDefaultRoot">默认安装位置（上级目录）</label>
+              <div class="row"><input type="text" class="mono grow" id="sDefaultRoot" data-s="defaultRoot" value="D:\Apps"><button type="button" class="btn btn-sm" data-browse="sDefaultRoot">浏览…</button></div>
+            </div>
+            <div class="field">
+              <label for="sMaxParallel">同时执行安装/更新任务数</label>
+              <select id="sMaxParallel" data-s="maxParallel"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>
+            </div>
+            <div class="field">
+              <label for="sPkgPref">默认包类型优先级</label>
+              <select id="sPkgPref" data-s="packagePreference">
+                <option value="archive_first" selected>优先 ZIP / 7z，没有再选离线 NSIS EXE</option>
+                <option value="exe_first">优先离线 NSIS EXE（仅解包）</option>
+                <option value="archive_only">只用 ZIP / 7z 压缩包</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Release 与检查</label>
+              <div class="row" style="min-height:34px; gap:18px; flex-wrap:wrap">
+                <label class="check-line" for="sPrerelease"><input type="checkbox" id="sPrerelease"> 包含预览版</label>
+                <label class="check-line" for="sAutoCheck"><input type="checkbox" id="sAutoCheck" checked> 启动时自动检查（只检查不下载）</label>
+              </div>
+            </div>
+            <div class="col" style="gap:6px">
+              <label class="check-line" for="sCarry"><input type="checkbox" id="sCarry" checked> 干净替换时自动带回「安装后新增/修改」的非程序用户文件</label>
+              <span class="field-hint">排除 exe / dll / asar 等二进制与缓存日志目录；每次带回列表可在详情中查看。存放于 %APPDATA% 的配置本来就不受影响。</span>
+            </div>
+            <div class="col" style="gap:6px">
+              <label class="check-line" for="sKeepBackup"><input type="checkbox" id="sKeepBackup" checked> 更新成功后保留最近 1 份上一版目录备份</label>
+              <span class="field-hint">用于手动「回滚到上一版本」。备份放在安装目录同级的隐藏目录，不塞进软件目录内部。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="cardNetworkSettings">
+          <div class="card-title">网络与 GitHub</div>
+          <div class="card-sub">仅支持公开仓库，使用 GitHub 官方链接与所选代理，不接第三方加速镜像。Token 和代理密码保存在 Windows 凭据管理器，不写入 config.toml；Token 只附加到发往 api.github.com 的请求，日志与诊断信息会自动脱敏。</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="sProxyMode">代理模式</label>
+              <select id="sProxyMode">
+                <option value="system" selected>跟随系统（支持 WinHTTP 静态代理 / PAC / WPAD）</option>
+                <option value="direct">直连（不使用代理）</option>
+                <option value="custom">自定义</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sToken">GitHub Token（可选，用于提升公开仓库请求额度）</label>
+              <div class="row"><input type="password" class="grow" id="sToken" placeholder="已设置（不回显明文），输入新值则替换" autocomplete="off"><button type="button" class="btn btn-sm" id="clearTokenBtn">清除</button></div>
+            </div>
+            <div class="field" id="customProxyField" style="display:none">
+              <label for="sProxyUrl">代理地址</label>
+              <input type="text" class="mono" id="sProxyUrl" placeholder="http://127.0.0.1:7890 或 socks5://127.0.0.1:7890" value="http://127.0.0.1:7890">
+              <div class="field-hint">支持 http://、https://、socks5://；有用户名时可写 http://user@主机:端口</div>
+            </div>
+            <div class="field" id="proxyAuthField" style="display:none">
+              <label for="sProxyPass">代理密码（可选）</label>
+              <input type="password" id="sProxyPass" placeholder="留空表示不修改已保存的密码" autocomplete="off">
+              <div class="field-hint">保存时转入 Windows 凭据管理器，输入框自动清空</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px; flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" id="testNetBtn">测试连接</button>
+            <span class="tiny muted">检测代理链路、GitHub API 配额与附件 CDN 证书连通性（不下载文件）</span>
+          </div>
+          <div id="netTestResult" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card" id="cardUnpackSettings">
+          <div class="card-head">
+            <div class="card-title">解包工具</div>
+            <button type="button" class="btn btn-sm" id="redetectToolsBtn">重新检测</button>
+          </div>
+          <div class="card-sub">只调用 7z、innounp、dark 三个外部工具提取文件，不运行安装程序。查找顺序：手动指定 → PATH（自动解析 Scoop .shim）→ SCOOP 环境变量 → 注册表 PATH 补充。7z 需同目录含 7z.dll 且支持 Nsis。</div>
+          <div class="app-list" style="overflow-x:auto">
+            <div style="min-width:840px">
+              <div class="list-grid list-head" style="grid-template-columns:140px 1.4fr 150px 1.2fr 124px">
+                <span>工具 / 状态</span><span>当前生效路径（点击复制）</span><span>版本与能力</span><span>手动覆盖路径（可选）</span><span>操作</span>
+              </div>
+              <div id="toolsRows"></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px; flex-wrap:wrap">
+            <span class="tiny muted" id="toolsScanHint">上次检测：今天 21:05（结果已缓存，未重复运行 7z i）</span>
+          </div>
+        </div>
+
+        <div class="card" id="cardStorageSettings">
+          <div class="card-title">存储与日志</div>
+          <div class="card-sub">配置文件和状态保存在程序 exe 同级的 data\ 目录，不写注册表或 %APPDATA%。启动时已验证目录可写。</div>
+          <div class="field" style="margin-bottom:12px">
+            <label for="dataDirInput">数据目录（data\）</label>
+            <div class="row"><input type="text" class="mono grow" id="dataDirInput" value="D:\Tools\ghpm\data" readonly><button type="button" class="btn btn-sm" id="copyDataDirBtn">复制路径</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="box">
+              <div class="row" style="justify-content:space-between"><span>config.toml <span class="tiny muted">全局设置，可手改并保留注释</span></span><span class="mono tiny muted">1.8 KB</span></div>
+              <div class="row" style="justify-content:space-between; margin-top:6px"><span>apps.json <span class="tiny muted">软件条目与匹配规则</span></span><span class="mono tiny muted">12.4 KB</span></div>
+              <div class="row" style="justify-content:space-between; margin-top:6px"><span>state\state.json <span class="tiny muted">安装事实与界面偏好</span></span><span class="mono tiny muted">38.6 KB</span></div>
+              <div class="row" style="justify-content:space-between; margin-top:6px"><span>state\baselines\ <span class="tiny muted">干净基线（4 份）</span></span><span class="mono tiny muted">216 KB</span></div>
+            </div>
+            <div class="col" style="gap:8px; justify-content:center">
+              <div class="row" style="flex-wrap:wrap">
+                <button type="button" class="btn btn-sm" data-sysact="openData">打开配置目录</button>
+                <button type="button" class="btn btn-sm" data-sysact="editConfig">用记事本打开 config.toml</button>
+                <button type="button" class="btn btn-sm" data-sysact="editApps">用记事本打开 apps.json</button>
+              </div>
+              <div class="row" style="flex-wrap:wrap; align-items:center">
+                <label class="check-line" for="sLogDays" style="cursor:default">日志保留</label>
+                <input type="number" id="sLogDays" data-s="logDays" min="1" max="365" value="30" style="width:68px">
+                <span class="small muted">天（1–365）</span>
+                <button type="button" class="btn btn-sm" id="clearCacheBtn" style="margin-left:auto">清理下载与检查缓存（42.6 MB）</button>
+              </div>
+              <div class="tiny muted">缓存清理只删除 Release 缓存、说明缓存与已确认残留的中断下载，不触碰安装目录、备份或基线。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="position:sticky; bottom:0; margin:0 -18px -18px; z-index:5; border-radius:0; border-left:0; border-right:0; border-bottom:0; background:var(--surface); box-shadow:none; padding:10px 18px">
+          <div class="row" style="flex-wrap:wrap">
+            <span class="small muted" id="settingsDirtyHint">当前设置与 config.toml 一致。</span>
+            <div class="grow"></div>
+            <button type="button" class="btn" id="resetSettingsBtn">放弃更改</button>
+            <button type="button" class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="menuRoot"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const joinWin = (root, leaf) => root.replace(/[\\/]+$/, '') + '\\' + leaf;
+  const DATA_DIR = 'D:\\Tools\\ghpm\\data';
+
+  function icon(name, size) {
+    const s = size || 14;
+    const paths = {
+      folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+      chevronRight: '<path d="m9 6 6 6-6 6"/>',
+      chevronDown: '<path d="m6 9 6 6 6-6"/>',
+      lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+      close: '<path d="M6 6l12 12M18 6 6 18"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    };
+    return '<span class="ico" aria-hidden="true"><svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || '') + '</svg></span>';
+  }
+
+  function safeDirName(name) {
+    return String(name || '').replace(/[<>:"\/\\|?*\x00-\x1f]/g, '_').replace(/[ .]+$/g, '').trim();
+  }
+  function dirNameError(name) {
+    if (!String(name || '').trim()) return '请填写软件名称。';
+    const s = safeDirName(name);
+    if (!s || s === '.' || s === '..') return '名称不能只包含非法字符或点号。';
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i.test(s)) return '不能使用 Windows 保留名称（如 CON、PRN、COM1）。';
+    return '';
+  }
+  function generalizeSeg(seg) {
+    if (/^v?\d+\.\d+(\.\d+)?([.-][0-9A-Za-z]+)*$/.test(seg)) return '*';
+    const m = seg.match(/^(.*?)([-_\s])v?\d+\.\d+(\.\d+)?([.-][0-9A-Za-z]+)*$/);
+    if (m && m[1]) return m[1] + m[2] + '*';
+    return seg;
+  }
+  function toRootPattern(rel) {
+    const clean = String(rel || '').replace(/\//g, '\\').replace(/^\\+|\\+$/g, '');
+    if (!clean || clean === '.') return '.';
+    return clean.split('\\').map(generalizeSeg).join('\\');
+  }
+  function appId8(id) {
+    let h = 0x811c9dc5;
+    const s = String(id || '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+  function backupDirFor(a) {
+    const parent = a.path.replace(/[\\/][^\\/]+$/, '');
+    return parent + '\\.ghpm-backup-' + appId8(a.id);
+  }
+  function parseRepo(v) {
+    const str = String(v || '').trim();
+    const m = str.match(/(?:https?:\/\/)?(?:www\.)?github\.com[/:]([^/\s?#]+)\/([^/\s?#]+?)(?:\.git)?(?:[/?#].*)?$/i);
+    if (m) return { owner: m[1], repo: m[2], url: 'https://github.com/' + m[1] + '/' + m[2] };
+    const s = str.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+    if (s) return { owner: s[1], repo: s[2], url: 'https://github.com/' + s[1] + '/' + s[2] };
+    return null;
+  }
+
+  const savedTheme = localStorage.getItem('ghpm_proto_theme') || 'dark';
+  document.documentElement.dataset.theme = savedTheme;
+  const savedView = localStorage.getItem('ghpm_proto_view') || 'grid';
+
+  const state = {
+    tab: 'apps',
+    view: savedView,
+    selectedId: 'rg',
+    detailExpanded: savedView === 'list',
+    scenario: 'default',
+    filter: 'all',
+    search: '',
+    historyFilter: 'all',
+    defaultRoot: 'D:\\Apps',
+    settingsDirty: false,
+    selectedLogId: 'lg1',
+    hasToken: true,
+    cacheCleared: false,
+    savedSettings: {
+      defaultRoot: 'D:\\Apps', maxParallel: '2', packagePreference: 'archive_first',
+      prerelease: false, autoCheck: true, carry: true, keepBackup: true,
+      proxyMode: 'system', proxyUrl: 'http://127.0.0.1:7890', logDays: '30'
+    },
+    savedToolOverrides: ['', '', ''],
+    tools: [
+      { key: '7z', name: '7z', role: 'ZIP / 7z / NSIS / MSI', required: '必需', found: true, version: '26.03', formats: '7z · zip · Nsis · Cab', real: 'C:\\Program Files\\7-Zip\\7z.exe', source: 'PATH', override: '' },
+      { key: 'innounp', name: 'innounp', role: '仅 Inno Setup', required: '按需', found: true, version: '2.72.0', formats: 'Inno Setup（非 NSIS）', real: 'D:\\_Programs\\scoop\\apps\\innounp\\current\\innounp.exe', source: 'Scoop .shim 解析', override: '' },
+      { key: 'dark', name: 'dark', role: '仅 WiX Bundle 外层', required: '按需', found: true, version: '3.14.1', formats: 'WiX Burn Bundle', real: 'D:\\_Programs\\scoop\\apps\\dark\\current\\dark.exe', source: 'Scoop .shim 解析', override: '' }
+    ],
+    apps: [
+      { id: 'rg', name: 'ripgrep', repo: 'BurntSushi/ripgrep', cur: '14.1.0', latest: '14.1.1', st: 'update', path: 'D:\\Apps\\ripgrep', override: '', asset: 'ripgrep-14.1.1-x86_64-pc-windows-msvc.zip', assetSize: '3.4 MB', checked: '今天 21:04', pkgPref: 'archive_first', hasRule: true, backup: true, backupTag: '14.0.3', carried: ['config/app.toml'], mainExe: 'rg.exe', verified: 'SHA-256 已校验' },
+      { id: 'pot', name: 'Pot', repo: 'pot-app/pot-desktop', cur: '3.0.6', latest: '3.0.7', st: 'update', path: 'E:\\Portable\\Pot', override: 'E:\\Portable', asset: 'pot_3.0.7_x64-setup.exe（Tauri NSIS）', assetSize: '21.3 MB', checked: '今天 21:04', pkgPref: 'exe_first', hasRule: true, backup: true, backupTag: '3.0.5', carried: [], mainExe: 'pot.exe', verified: '大小已校验（作者未提供摘要）', scStart: true },
+      { id: 'fzf', name: '终端模糊查找', repo: 'junegunn/fzf', cur: '0.60.3', latest: '0.60.3', st: 'ok', path: 'D:\\Apps\\终端模糊查找', override: '', asset: 'fzf-0.60.3-windows_amd64.zip', assetSize: '1.6 MB', checked: '今天 21:04', pkgPref: 'archive_first', nameLocked: true, hasRule: true, backup: true, backupTag: '0.60.2', carried: [], mainExe: 'fzf.exe', verified: 'SHA-256 已校验', scStart: true },
+      { id: 'rc', name: 'rclone', repo: 'rclone/rclone', cur: '', latest: 'v1.70.1', st: 'new', path: 'E:\\Portable\\rclone', override: 'E:\\Portable', asset: 'rclone-v1.70.1-windows-amd64.zip', assetSize: '26.8 MB', checked: '今天 21:04', pkgPref: 'archive_first', hasRule: false, backup: false, carried: [], mainExe: 'rclone.exe', verified: '—' },
+      { id: 'nu', name: 'nushell', repo: 'nushell/nushell', cur: '0.102.0', latest: '0.103.0', st: 'downloading', progress: 62, path: 'D:\\Apps\\nushell', override: '', asset: 'nu-0.103.0-x86_64-pc-windows-msvc.zip', assetSize: '38.2 MB', checked: '今天 21:04', pkgPref: 'archive_first', hasRule: true, backup: true, backupTag: '0.101.0', carried: [], mainExe: 'nu.exe', verified: '下载中…' },
+      { id: 'ff', name: 'fastfetch', repo: 'fastfetch-cli/fastfetch', cur: '2.30.0', latest: '2.31.0', st: 'need_rule', path: 'D:\\Apps\\fastfetch', override: '', asset: '候选附件：win-x64.zip / full-x64.zip（同分）', assetSize: '—', checked: '今天 21:03', pkgPref: 'archive_first', hasRule: true, backup: true, backupTag: '2.29.0', carried: [], mainExe: 'fastfetch.exe', verified: '—', note: '排除非便携包后仍有 2 个附件得分相同，需要补充关键词区分。' },
+      { id: 'hx', name: 'helix', repo: 'helix-editor/helix', cur: '25.01', latest: '', st: 'check_fail', path: 'D:\\Apps\\helix', override: '', asset: '本次未取得 Release 信息', assetSize: '—', checked: '今天 21:02（失败）', pkgPref: 'archive_first', hasRule: true, backup: false, carried: [], mainExe: 'hx.exe', verified: '—', error: { code: 'E_PROXY_TIMEOUT', summary: '连接系统代理 127.0.0.1:7890 超时（30 秒）', suggestion: '检查代理客户端是否正在运行，或到「设置 → 网络与 GitHub」测试连接。已安装的 25.01 不受影响。' } },
+      { id: 'cp', name: 'clash-party', repo: 'mihomo-party-org/clash-party', cur: '1.8.9', latest: '1.9.0', st: 'wait_root', path: 'D:\\Apps\\clash-party', override: '', asset: 'clash-party-windows-1.9.0-x64-setup.exe', assetSize: '84.6 MB', checked: '今天 21:04', pkgPref: 'exe_first', hasRule: false, backup: true, backupTag: '1.8.8', carried: [], mainExe: 'clash-party.exe', verified: '大小已校验', note: '新版本解包后的目录结构与已保存规则不一致，需重新确认程序根目录；当前 1.8.9 未改动。' }
+    ],
+    tasks: [
+      { id: 't-nu', appId: 'nu', title: 'nushell · 更新 0.102.0 → 0.103.0', kind: 'update', status: 'running', stageIdx: 0, progress: 62, detail: '正在下载 · 62% · 3.4 MB/s（官方链接，经系统代理）', cancellable: true },
+      { id: 't-cp', appId: 'cp', title: 'clash-party · 更新 1.8.9 → 1.9.0', kind: 'update', status: 'wait_root', stageIdx: 2, progress: 100, detail: '已下载并解包到临时目录，等待确认程序根目录（当前不占并发名额）', cancellable: true }
+    ],
+    history: [
+      { id: 'h1', lg: 'lg1', time: '21:02', name: 'helix', action: '检查更新', result: 'fail', text: '失败：代理连接超时', dur: '30.0s' },
+      { id: 'h2', lg: 'lg2', time: '20:41', name: 'Pot', action: '回滚到上一版本', result: 'ok', text: '成功：恢复至 3.0.5（仅程序文件）', dur: '0.8s' },
+      { id: 'h3', lg: 'lg3', time: '20:15', name: '终端模糊查找', action: '安装 0.60.3', result: 'ok', text: '成功：安装至 D:\\Apps\\终端模糊查找', dur: '4.6s' },
+      { id: 'h4', lg: 'lg4', time: '昨天 22:10', name: 'notepad-clone', action: '卸载', result: 'ok', text: '成功：安装目录与自建快捷方式已移入回收站', dur: '1.9s' },
+      { id: 'h5', lg: 'lg5', time: '昨天 21:05', name: 'testpkg', action: '更新', result: 'cancel', text: '已取消：下载阶段取消，旧版本未改动', dur: '12.3s' }
+    ],
+    logs: {
+      lg1: { title: 'helix · 检查更新 · 21:02', err: { stage: 'check_release', code: 'E_PROXY_TIMEOUT', text: 'connect to proxy 127.0.0.1:7890: dial tcp 127.0.0.1:7890: i/o timeout (30s)', advice: '检查代理客户端是否在运行；到「设置 → 网络与 GitHub」点击「测试连接」。' }, text: '[21:02:01.104] INFO  check start repo=helix-editor/helix proxy_mode=system\n[21:02:01.118] DEBUG proxy selected: http://127.0.0.1:7890 (from WinHTTP per-user static proxy)\n[21:02:31.121] WARN  api request failed attempt=1/3 err="dial tcp 127.0.0.1:7890: i/o timeout"\n[21:02:31.123] ERROR check failed code=E_PROXY_TIMEOUT retryable=true\n[21:02:31.124] INFO  local state untouched: installed_tag=25.01 installed_dir=D:\\Apps\\helix' },
+      lg2: { title: 'Pot · 回滚到上一版本 · 20:41', err: null, text: '[20:41:08.001] INFO  manual rollback requested entry=Pot\n[20:41:08.020] INFO  process lock check: 0 running processes under install dir\n[20:41:08.035] INFO  journal written phase=prepared tx=tx_20261229_2041\n[20:41:08.041] INFO  swap ok: current moved to rollback-backup, backup restored to target\n[20:41:08.049] INFO  state committed restored_tag=3.0.5 (external %APPDATA% config untouched)' },
+      lg3: { title: '终端模糊查找 · 安装 · 20:15', err: null, text: '[20:15:02.100] INFO  asset selected: fzf-0.60.3-windows_amd64.zip (prefer archive_first)\n[20:15:04.200] INFO  download complete bytes=1680000 sha256=verified\n[20:15:04.500] INFO  root confirmed by user: pattern="."\n[20:15:04.860] INFO  committed target=D:\\Apps\\终端模糊查找 shortcuts_created=1' },
+      lg4: { title: 'notepad-clone · 卸载 · 昨天 22:10', err: null, text: '[22:10:11.002] INFO  uninstall confirmed: targets=install_dir, backup_dir, owned_lnk\n[22:10:11.410] INFO  IFileOperation moved 3 items to Windows Recycle Bin\n[22:10:11.520] INFO  entry removed from apps.json; personal AppData files untouched' },
+      lg5: { title: 'testpkg · 取消更新 · 昨天 21:05', err: null, text: '[21:05:10.010] INFO  cancel requested by user during download\n[21:05:10.050] INFO  context canceled; closing response body\n[21:05:10.081] INFO  removed partial file .ghpm-dl-t8.part\n[21:05:10.082] INFO  old installation intact' }
+    }
+  };
+
+  const statusMeta = {
+    update: { label: '有更新', cls: 'b-info' },
+    new: { label: '未安装', cls: 'b-muted' },
+    ok: { label: '已是最新', cls: 'b-success' },
+    need_rule: { label: '需选资源规则', cls: 'b-warning' },
+    check_fail: { label: '检查失败', cls: 'b-danger' },
+    downloading: { label: '下载中', cls: 'b-info' },
+    installing: { label: '安装中', cls: 'b-info' },
+    wait_root: { label: '等待确认根目录', cls: 'b-warning' }
+  };
+
+  function toast(text, kind, action) {
+    const box = document.createElement('div');
+    box.className = 'toast ' + (kind || '');
+    box.innerHTML = '<div class="grow">' + esc(text) + '</div>' + (action ? '<button type="button" class="btn btn-xs btn-soft-primary">' + esc(action.label) + '</button>' : '') + '<button type="button" class="btn btn-xs btn-ghost" aria-label="关闭">' + icon('close', 12) + '</button>';
+    const btns = box.querySelectorAll('button');
+    if (action) btns[0].addEventListener('click', () => { box.remove(); action.run(); });
+    btns[btns.length - 1].addEventListener('click', () => box.remove());
+    $('#toasts').appendChild(box);
+    setTimeout(() => { if (box.parentNode) box.remove(); }, 6000);
+  }
+
+  function switchTab(tab, force) {
+    if (!force && state.tab === 'settings' && tab !== 'settings' && state.settingsDirty) {
+      openModal('unsavedSettings', { targetTab: tab });
+      return false;
+    }
+    closeMenu();
+    state.tab = tab;
+    $$('.nav-tab').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    ['apps', 'tasks', 'settings'].forEach(v => { $('#view-' + v).style.display = v === tab ? 'block' : 'none'; });
+    if (tab === 'apps') renderApps();
+    if (tab === 'tasks') { renderActiveTasks(); renderHistory(); renderLog(); }
+    if (tab === 'settings') renderTools();
+    return true;
+  }
+
+  function groupOf(a) {
+    if (a.st === 'update') return 'update';
+    if (a.st === 'new') return 'new';
+    if (a.st === 'ok') return 'ok';
+    if (a.st === 'check_fail' || a.st === 'need_rule' || a.st === 'wait_root') return 'issue';
+    return 'busy';
+  }
+
+  function filteredApps() {
+    const q = state.search.trim().toLowerCase();
+    return state.apps.filter(a => {
+      const okF = state.filter === 'all' || groupOf(a) === state.filter;
+      const okQ = !q || (a.name + ' ' + a.repo).toLowerCase().includes(q);
+      return okF && okQ;
+    });
+  }
+
+  function renderBanners() {
+    let html = '';
+    if (state.scenario === 'no7z') {
+      html += '<div class="alert alert-danger"><div class="grow"><b>未找到完整 7-Zip（7z.exe + 7z.dll）</b><div class="small">安装与更新暂不可用，浏览列表与检查更新不受影响。可在「设置 → 解包工具」中指定 7z.exe，或自行在终端通过 Scoop 安装 7zip。</div></div><button type="button" class="btn btn-sm" id="bannerGoTools">前往设置指定 7z</button></div>';
+    } else if (state.scenario === 'configParse') {
+      html += '<div class="alert alert-danger"><div class="grow"><b>config.toml 格式错误（第 18 行：expected \'=\'）</b><div class="small">当前继续使用内存中最后一次有效配置，软件列表与安装状态未受影响。文件修正并保存后会自动重新加载。</div></div><div class="row" style="flex-wrap:nowrap"><button type="button" class="btn btn-sm" id="bannerOpenDataDir">打开所在目录</button><button type="button" class="btn btn-sm btn-ghost" id="bannerDismissParse">暂不提示</button></div></div>';
+    } else if (state.scenario === 'dataWrite') {
+      html += '<div class="alert alert-danger"><div class="grow"><b>数据目录无写入权限：' + esc(DATA_DIR) + '</b><div class="small">配置与运行状态无法保存，安装、更新和设置修改已停用。请将工具移动到当前账户可写的目录（例如 D:\\Tools）后重新运行。</div></div></div>';
+    } else if (state.scenario === 'extConflict') {
+      html += '<div class="alert alert-warn"><div class="grow"><b>磁盘上的 config.toml 已被外部修改</b><div class="small">设置页有尚未保存的修改，暂未覆盖你的输入。保存时可选择合并或加载磁盘版本。</div></div><div class="row" style="flex-wrap:nowrap"><button type="button" class="btn btn-sm" id="bannerKeepDraft">保留我的修改</button><button type="button" class="btn btn-sm" id="bannerReloadCfg">重新加载磁盘版本</button></div></div>';
+    } else if (state.scenario === 'rateLimit') {
+      const reset = new Date(Date.now() + 26 * 60000);
+      const hh = String(reset.getHours()).padStart(2, '0') + ':' + String(reset.getMinutes()).padStart(2, '0');
+      html += '<div class="alert alert-warn"><div class="grow"><b>GitHub API 请求额度已用尽（0/60）</b><div class="small">预计 <b>' + hh + '</b> 重置，重置前不自动重试请求；本地安装状态和已有缓存照常显示。配置 Token 可将额度提升至 5000 次/小时（仅用于公开仓库）。</div></div><button type="button" class="btn btn-sm" id="bannerGoToken">去配置 Token</button></div>';
+      state.rateLimitReset = hh;
+    } else if (state.scenario === 'crashRecovery') {
+      html += '<div class="alert alert-info"><div class="grow"><b>上次更新中断，已自动恢复原有版本</b><div class="small">启动时检测到未完成的目录替换，已将 Pot 恢复为可用状态；上次留下的备份目录未改动。</div></div><button type="button" class="btn btn-sm" id="bannerViewLog">查看日志</button></div>';
+    }
+    $('#banners').innerHTML = html;
+    const b1 = $('#bannerGoTools'); if (b1) b1.addEventListener('click', () => { if (switchTab('settings')) flashCard('cardUnpackSettings'); });
+    const b2 = $('#bannerGoToken'); if (b2) b2.addEventListener('click', () => { if (switchTab('settings')) flashCard('cardNetworkSettings'); });
+    const b3 = $('#bannerReloadCfg'); if (b3) b3.addEventListener('click', () => { state.scenario = 'default'; $('#scenarioSelect').value = 'default'; state.settingsDirty = false; renderBanners(); syncSettingsForm(); toast('已加载磁盘上的 config.toml，未保存的修改已放弃', 'success'); });
+    const b4 = $('#bannerKeepDraft'); if (b4) b4.addEventListener('click', () => { state.scenario = 'default'; $('#scenarioSelect').value = 'default'; renderBanners(); toast('已保留当前未保存修改，保存时会与磁盘最新内容合并'); });
+    const b5 = $('#bannerOpenDataDir'); if (b5) b5.addEventListener('click', () => toast('原型模拟：在资源管理器中打开 ' + DATA_DIR));
+    const b6 = $('#bannerDismissParse'); if (b6) b6.addEventListener('click', () => { state.scenario = 'default'; $('#scenarioSelect').value = 'default'; renderBanners(); });
+    const b7 = $('#bannerViewLog'); if (b7) b7.addEventListener('click', () => { switchTab('tasks', true); });
+    const nd = $('#netDot');
+    if (nd) nd.classList.toggle('warn', state.scenario === 'rateLimit');
+    const npt = $('#netPillText');
+    if (npt) npt.textContent = state.scenario === 'rateLimit' ? ('API 限额已满 · ' + (state.rateLimitReset || '') + ' 重置') : '跟随系统代理 · GitHub 正常 · 额度 58/60';
+  }
+
+  function flashCard(id) {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1500);
+    }, 60);
+  }
+
+  function primaryAction(a) {
+    const canRun = state.scenario !== 'no7z';
+    const disAttr = canRun ? '' : 'disabled title="未找到完整 7-Zip，请先在设置中指定"';
+    switch (a.st) {
+      case 'update': return '<button type="button" class="btn btn-sm btn-primary" data-act="install" data-id="' + a.id + '" ' + disAttr + '>更新</button>';
+      case 'new': return '<button type="button" class="btn btn-sm btn-primary" data-act="install" data-id="' + a.id + '" ' + disAttr + '>安装</button>';
+      case 'check_fail': return '<button type="button" class="btn btn-sm" data-act="recheck" data-id="' + a.id + '">重试</button>';
+      case 'need_rule': return '<button type="button" class="btn btn-sm" data-act="edit_adv" data-id="' + a.id + '">去设置</button>';
+      case 'wait_root': return '<button type="button" class="btn btn-sm" data-act="root" data-id="' + a.id + '">去确认</button>';
+      case 'downloading':
+      case 'installing': return '<button type="button" class="btn btn-sm" data-act="cancel" data-id="' + a.id + '">取消</button>';
+      default: {
+        const canLaunch = !!a.mainExe;
+        return '<button type="button" class="btn btn-sm" data-act="launch" data-id="' + a.id + '" ' + (canLaunch ? '' : 'disabled title="未确定主程序，请在「编辑软件 → 高级选项」中指定启动文件"') + '>启动</button>';
+      }
+    }
+  }
+
+  function statusBadgeHtml(a, withProgressAttr) {
+    const m = statusMeta[a.st] || statusMeta.ok;
+    const label = a.st === 'downloading' ? '下载中 ' + Math.round(a.progress || 0) + '%' : m.label;
+    return '<span class="badge ' + m.cls + '"' + (withProgressAttr ? ' data-proglabel="' + a.id + '"' : '') + '>' + label + '</span>';
+  }
+
+  function statusBlock(a) {
+    let extra = '';
+    if (a.st === 'downloading') extra = '<div class="progress"><i data-progbar="' + a.id + '" style="width:' + (a.progress || 0) + '%"></i></div>';
+    if (a.st === 'installing') extra = '<div class="progress indet"><i></i></div>';
+    return statusBadgeHtml(a, true) + extra;
+  }
+
+  function renderApps() {
+    $('#searchInput').value = state.search;
+    $('#statusFilter').value = state.filter;
+    $('#btnViewList').classList.toggle('active', state.view === 'list');
+    $('#btnViewGrid').classList.toggle('active', state.view === 'grid');
+
+    const all = state.apps;
+    const counts = {
+      all: all.length,
+      update: all.filter(a => a.st === 'update').length,
+      new: all.filter(a => a.st === 'new').length,
+      issue: all.filter(a => groupOf(a) === 'issue').length
+    };
+    const ua = $('#updateAllBtn');
+    if (ua) {
+      ua.disabled = counts.update === 0 || state.scenario === 'no7z';
+      ua.title = counts.update === 0 ? '当前没有可更新的软件' : (state.scenario === 'no7z' ? '未找到完整 7-Zip，暂不能执行更新' : '批量更新有可用新版本的软件');
+    }
+    const cards = [
+      { k: 'all', label: '软件总数', n: counts.all },
+      { k: 'update', label: '可更新', n: counts.update },
+      { k: 'new', label: '未安装', n: counts.new },
+      { k: 'issue', label: '需处理 / 异常', n: counts.issue }
+    ];
+    $('#summaryGrid').innerHTML = cards.map(c => '<button type="button" class="metric-card' + (state.filter === c.k ? ' active' : '') + '" data-metric="' + c.k + '"><span class="metric-label">' + c.label + '</span><span class="metric-num">' + c.n + '</span></button>').join('');
+
+    const list = filteredApps();
+    if (!list.some(a => a.id === state.selectedId) && list.length) state.selectedId = list[0].id;
+
+    if (!list.length) {
+      if (!all.length) {
+        $('#appsContainer').innerHTML = '<div class="card" style="text-align:center; padding:36px 20px"><div style="font-weight:600; font-size:14px">还没有软件条目</div><div class="muted small" style="margin:6px 0 14px">粘贴一个公开 GitHub 仓库地址即可添加。</div><div class="row" style="justify-content:center"><button type="button" class="btn btn-primary btn-sm" id="emptyAddBtn">+ 添加软件</button><button type="button" class="btn btn-sm" id="emptyOpenDataBtn">打开 apps.json 目录</button></div></div>';
+      } else {
+        $('#appsContainer').innerHTML = '<div class="card" style="text-align:center; padding:30px 20px"><div style="font-weight:600">没有符合当前筛选条件的软件</div><div style="margin-top:12px"><button type="button" class="btn btn-sm" id="clearFilterBtn">清除筛选</button></div></div>';
+      }
+    } else if (state.view === 'list') {
+      $('#appsContainer').innerHTML = '<div class="app-list">' +
+        '<div class="list-grid list-head"><span>软件</span><span class="col-ver">当前 → 最新</span><span>状态</span><span class="col-path">安装目录</span><span>操作</span></div>' +
+        list.map(a => {
+          const pathTitle = a.st === 'new' ? ('计划安装路径（尚未安装）：' + a.path) : a.path;
+          return '<div class="list-row list-grid' + (a.id === state.selectedId ? ' selected' : '') + '" data-row="' + a.id + '" tabindex="0" role="option" aria-selected="' + (a.id === state.selectedId) + '" aria-label="选择 ' + esc(a.name) + '">' +
+            '<div style="min-width:0"><div class="app-name ell" title="' + esc(a.name) + '">' + esc(a.name) + (a.nameLocked ? '<span class="ico muted" style="margin-left:5px; vertical-align:-2px" title="名称已手动锁定">' + icon('lock', 11) + '</span>' : '') + '</div><div class="repo-sub ell">' + esc(a.repo) + '</div></div>' +
+            '<div class="col-ver small mono">' + esc(a.cur || '—') + ' → ' + esc(a.latest || '?') + '</div>' +
+            '<div>' + statusBlock(a) + '</div>' +
+            '<div class="col-path small mono ell' + (a.st === 'new' ? ' path-planned' : '') + '" title="' + esc(pathTitle) + '">' + esc(a.path) + (a.st === 'new' ? '（计划）' : '') + '</div>' +
+            '<div class="row" style="gap:5px; flex-wrap:nowrap">' + primaryAction(a) + '<button type="button" class="btn btn-sm btn-ghost" data-menu="' + a.id + '" aria-label="更多操作" title="更多操作">…</button></div>' +
+          '</div>';
+        }).join('') + '</div>';
+    } else {
+      $('#appsContainer').innerHTML = '<div class="cards-grid">' + list.map(a =>
+        '<div class="app-card' + (a.id === state.selectedId ? ' selected' : '') + '" data-row="' + a.id + '" tabindex="0" role="button" aria-label="选择软件 ' + esc(a.name) + '">' +
+          '<div class="row" style="flex-wrap:nowrap"><span class="grow ell" style="font-weight:600; font-size:13.5px" title="' + esc(a.name) + '">' + esc(a.name) + '</span>' + (a.nameLocked ? '<span class="ico muted" title="名称已手动锁定">' + icon('lock', 11) + '</span>' : '') + '<button type="button" class="btn btn-xs btn-ghost" data-menu="' + a.id + '" aria-label="更多操作" title="更多操作">…</button></div>' +
+          '<div class="tiny muted ell" title="' + esc(a.repo) + '">' + esc(a.repo) + '</div>' +
+          '<div class="small mono">' + esc(a.cur || '—') + ' → ' + esc(a.latest || '?') + '</div>' +
+          '<div class="status-slot">' + statusBlock(a) + '</div>' +
+          '<div class="card-path ell" title="' + esc(a.st === 'new' ? '计划安装路径：' + a.path : a.path) + '">' + esc(a.path) + '</div>' +
+          '<div class="card-bottom">' + primaryAction(a) + '<button type="button" class="btn btn-sm" data-detail="' + a.id + '">详情</button></div>' +
+        '</div>'
+      ).join('') + '</div>';
+    }
+    renderDetail();
+    $('#navTaskCount').textContent = String(state.tasks.length);
+  }
+
+  function renderDetail() {
+    const a = state.apps.find(x => x.id === state.selectedId);
+    const panel = $('#detailPanel');
+    if (!a) { panel.innerHTML = '<span class="muted">未选择软件</span>'; return; }
+    if (!state.detailExpanded) {
+      const brief = a.error ? (a.error.code + '：' + a.error.summary) : ('匹配资源：' + a.asset);
+      panel.innerHTML =
+        '<div class="row" style="flex-wrap:wrap; gap:8px 12px">' +
+          '<span style="font-weight:600">' + esc(a.name) + '</span>' +
+          statusBadgeHtml(a, false) +
+          '<span class="muted tiny">最后检查：' + esc(a.checked) + '</span>' +
+          '<span class="small muted ell grow" style="min-width:140px" title="' + esc(brief) + '">' + esc(brief) + '</span>' +
+          '<button type="button" class="btn btn-xs" id="expandDetailBtn">展开完整详情</button>' +
+        '</div>';
+    } else {
+      const carried = (a.carried && a.carried.length) ? '<div class="chip-wrap">' + a.carried.map(c => '<span class="chip">' + esc(c) + '</span>').join('') + '</div>' : '<span class="small muted">无</span>';
+      const errHtml = a.error ? '<div class="alert alert-danger" style="margin:8px 0 0"><div><b>' + esc(a.error.code) + '</b> · ' + esc(a.error.summary) + '<div class="small" style="margin-top:3px">建议：' + esc(a.error.suggestion) + '</div></div></div>' : '';
+      const canLaunch = a.st !== 'new' && !!a.mainExe;
+      const launchTitle = a.st === 'new' ? '尚未安装，安装后可启动' : (!a.mainExe ? '请在「编辑软件 → 高级选项」中指定启动文件相对路径' : '启动主程序');
+      const canOpenDir = a.st !== 'new';
+      const expectedPath = joinWin(a.override || state.defaultRoot, safeDirName(a.name));
+      const dirDiffers = a.st !== 'new' && expectedPath.toLowerCase() !== a.path.toLowerCase();
+      panel.innerHTML =
+        '<div class="row" style="flex-wrap:wrap">' +
+          '<span style="font-weight:600">' + esc(a.name) + '</span>' +
+          (a.override ? '<span class="badge b-muted">上级目录单独指定</span>' : '') +
+          (a.nameLocked ? '<span class="badge b-muted">名称已手动锁定</span>' : '') +
+          '<span class="muted small">最后检查：' + esc(a.checked) + '</span>' +
+          '<div class="grow"></div>' +
+          '<button type="button" class="btn btn-xs btn-ghost" id="collapseDetailBtn">' + (state.view === 'grid' ? '收起详情' : '收起') + '</button>' +
+        '</div>' +
+        '<div class="kv-grid">' +
+          '<div class="wrap-any"><span class="kv-k">安装目录</span><span class="mono">' + esc(a.path) + '</span>' + (a.st === 'new' ? ' <span class="tiny muted">（计划）</span>' : '') + '</div>' +
+          '<div><span class="kv-k">校验方式</span>' + esc(a.verified || '—') + '</div>' +
+          '<div><span class="kv-k">主程序</span><span class="mono">' + esc(a.mainExe || '未确定') + '</span></div>' +
+          '<div class="wrap-any" style="grid-column: span 2"><span class="kv-k">匹配资源</span>' + esc(a.asset) + (a.assetSize && a.assetSize !== '—' ? '（' + esc(a.assetSize) + '）' : '') + '</div>' +
+          '<div><span class="kv-k">上级位置</span><span class="mono">' + (a.override ? esc(a.override) : '跟随全局') + '</span></div>' +
+        '</div>' +
+        (dirDiffers ? '<div class="tiny muted" style="margin-top:6px">目录名与当前显示名不同（已按你的选择保留旧文件夹）</div>' : '') +
+        '<div class="row" style="margin-top:8px; align-items:flex-start"><span class="small muted" style="white-space:nowrap; margin-top:3px">上次带回的文件</span><div class="grow">' + carried + '</div></div>' +
+        (a.note ? '<div class="small" style="margin-top:6px; color:var(--text-2)">' + esc(a.note) + '</div>' : '') + errHtml +
+        '<div class="row" style="margin-top:10px; flex-wrap:wrap; gap:6px">' +
+          '<button type="button" class="btn btn-xs" data-detail-act="launch" ' + (canLaunch ? '' : 'disabled') + ' title="' + esc(launchTitle) + '">启动</button>' +
+          '<button type="button" class="btn btn-xs" data-detail-act="folder" ' + (canOpenDir ? '' : 'disabled title="尚未安装，目录尚未创建"') + '>打开目录</button>' +
+          '<button type="button" class="btn btn-xs" id="detailMoreBtn" aria-haspopup="menu" title="查看 Release 说明、编辑、复制路径、回滚等更多操作">更多操作 ' + icon('chevronDown', 11) + '</button>' +
+        '</div>';
+    }
+    const ex = $('#expandDetailBtn'); if (ex) ex.addEventListener('click', () => { state.detailExpanded = true; renderDetail(); });
+    const co = $('#collapseDetailBtn'); if (co) co.addEventListener('click', () => { state.detailExpanded = false; renderDetail(); });
+  }
+
+  /* Simulated task progress & actions */
+  function findApp(id) { return state.apps.find(a => a.id === id); }
+
+  function startInstall(a, forceRuleConfirm) {
+    if (state.scenario === 'no7z') { toast('未找到完整 7-Zip，无法安装。请先到「设置 → 解包工具」指定 7z.exe。', 'danger'); return; }
+    if (a.st === 'downloading' || a.st === 'installing') return;
+    const isNew = a.st === 'new' || !a.cur;
+    a.st = 'downloading';
+    a.progress = 4;
+    const targetVer = a.latest || '最新版';
+    const task = { id: 'task-' + Date.now() + '-' + Math.floor(Math.random() * 1000), appId: a.id, title: a.name + (isNew ? ' · 安装 ' + targetVer : ' · 更新 ' + (a.cur || '') + ' → ' + targetVer), kind: isNew ? 'install' : 'update', status: 'running', stageIdx: 0, progress: 4, detail: '正在连接 GitHub 附件地址…', cancellable: true, nextRootCheck: !a.hasRule || forceRuleConfirm };
+    state.tasks.push(task);
+    renderApps();
+    renderActiveTasks();
+    toast('已开始' + (isNew ? '安装 ' : '更新 ') + a.name);
+  }
+
+  function cancelAppTask(a) {
+    state.tasks = state.tasks.filter(t => !(t.appId === a.id && (t.status === 'running' || t.status === 'wait_root')));
+    a.st = a.cur ? (a.cur === a.latest ? 'ok' : 'update') : 'new';
+    a.progress = 0;
+    state.history.unshift({ id: 'h' + Date.now(), lg: 'lg5', time: '刚刚', name: a.name, action: '取消任务', result: 'cancel', text: '已取消：临时文件已清理', dur: '—' });
+    renderApps(); renderActiveTasks(); renderHistory();
+    toast('已取消「' + a.name + '」的任务，临时文件已清理，原版本未改动', 'warning');
+  }
+
+  function simulateRecheck(a) {
+    a.checked = '正在检查…';
+    renderApps();
+    setTimeout(() => {
+      a.checked = '刚刚';
+      a.error = null;
+      if (a.id === 'hx') { a.latest = '25.06'; a.asset = 'helix-25.06-x86_64-windows.zip'; a.assetSize = '31.2 MB'; }
+      if (a.cur && a.cur === a.latest) a.st = 'ok'; else if (a.cur) a.st = 'update'; else a.st = 'new';
+      renderApps();
+      toast('检查完成：' + a.name + (a.st === 'update' ? ' 有可用更新 ' + a.latest : ' · ' + (statusMeta[a.st] ? statusMeta[a.st].label : '状态已更新')), 'success');
+    }, 850);
+  }
+
+  function tickTasks() {
+    let structuralChange = false;
+    state.tasks.slice().forEach(t => {
+      if (t.status !== 'running') return;
+      t.progress = Math.min(100, (t.progress || 0) + 5);
+      const a = findApp(t.appId);
+      if (!a) return;
+      const prevStage = t.stageIdx;
+      const prevSt = a.st;
+      if (t.progress < 45) {
+        t.stageIdx = 0; a.st = 'downloading';
+        a.progress = Math.min(100, Math.round(t.progress / 45 * 100));
+        t.detail = '正在下载 · ' + a.progress + '% · 3.1 MB/s（官方链接，经当前代理）';
+      } else if (t.progress < 58) {
+        t.stageIdx = 1; a.st = 'downloading'; a.progress = 100;
+        t.detail = '下载完成，正在校验文件大小与 SHA-256…';
+      } else if (t.progress < 88) {
+        t.stageIdx = 2; a.st = 'installing';
+        t.detail = '正在用外部解包工具提取文件到临时目录（不运行安装程序）';
+      } else {
+        t.stageIdx = 3; a.st = 'installing';
+        t.detail = '正在准备干净暂存目录、对比用户文件并检查运行占用';
+      }
+      if (prevStage !== t.stageIdx || prevSt !== a.st) structuralChange = true;
+      if (t.progress >= 100) {
+        if (t.nextRootCheck) {
+          t.status = 'wait_root';
+          a.st = 'wait_root';
+          t.detail = '已下载并解包到临时目录，等待确认程序根目录（当前不占并发名额）';
+          setTimeout(() => { toast(a.name + ' 已解包完成，请确认程序根目录', 'warning', { label: '去确认', run: () => openRootModal(a.id) }); }, 50);
+        } else {
+          const hadPrev = !!a.cur;
+          a.cur = a.latest || a.cur || '1.0.0';
+          a.st = 'ok';
+          a.verified = 'SHA-256 已校验';
+          a.backup = t.kind === 'update' && hadPrev;
+          a.checked = '刚刚';
+          state.history.unshift({ id: 'h' + Date.now(), lg: 'lg3', time: '刚刚', name: a.name, action: (t.kind === 'install' ? '安装 ' : '更新 ') + a.cur, result: 'ok', text: t.kind === 'install' ? ('成功：安装 ' + a.cur) : ('成功：更新至 ' + a.cur), dur: '6.4s' });
+          toast('「' + a.name + '」已' + (t.kind === 'install' ? '安装' : '更新') + '到 ' + a.cur, 'success');
+        }
+        state.tasks = state.tasks.filter(x => x.id !== t.id || t.status === 'wait_root');
+        structuralChange = true;
+      }
+    });
+    if (structuralChange) {
+      renderApps(); renderActiveTasks(); renderHistory();
+    } else {
+      state.tasks.forEach(t => {
+        if (t.status !== 'running') return;
+        const a = findApp(t.appId);
+        if (a && a.st === 'downloading') {
+          document.querySelectorAll('[data-progbar="' + a.id + '"]').forEach(el => { el.style.width = (a.progress || 0) + '%'; });
+          document.querySelectorAll('[data-proglabel="' + a.id + '"]').forEach(el => { el.textContent = t.stageIdx === 1 ? '校验中' : ('下载中 ' + Math.round(a.progress || 0) + '%'); });
+        }
+        const tbar = $('#task-bar-' + t.id);
+        if (tbar) tbar.style.width = (t.progress || 0) + '%';
+        const tdet = $('#task-detail-' + t.id);
+        if (tdet) tdet.textContent = t.detail;
+      });
+    }
+    $('#navTaskCount').textContent = String(state.tasks.length);
+  }
+  setInterval(tickTasks, 900);
+
+  function renderActiveTasks() {
+    const wrap = $('#activeTasksList');
+    $('#activeTaskBadge').textContent = state.tasks.length + ' 项';
+    if (!state.tasks.length) {
+      wrap.innerHTML = '<div class="card muted small">当前没有正在执行或等待处理的任务。</div>';
+      $('#navTaskCount').textContent = '0';
+      return;
+    }
+    const steps = ['下载', '校验', '解包', '确认/替换'];
+    wrap.innerHTML = state.tasks.map(t => {
+      const wait = t.status === 'wait_root';
+      const stepsHtml = steps.map((s, i) => '<span class="' + (i < t.stageIdx ? 'done' : i === t.stageIdx ? 'cur' : '') + '">' + (i < t.stageIdx ? '✓ ' : '') + s + '</span>').join('<span class="muted">→</span>');
+      return '<div class="card">' +
+        '<div class="row" style="flex-wrap:wrap"><span style="font-weight:600">' + esc(t.title) + '</span>' + (wait ? '<span class="badge b-warning">等待确认根目录</span>' : '<span class="badge b-info">执行中</span>') + '<div class="grow"></div>' +
+          (wait ? '<button type="button" class="btn btn-sm btn-primary" data-task-act="open-root" data-task="' + t.id + '">去确认根目录</button>' : '') +
+          '<button type="button" class="btn btn-sm" data-task-act="cancel" data-task="' + t.id + '" ' + (t.cancellable ? '' : 'disabled title="正在替换目录，请稍候"') + '>取消任务</button>' +
+        '</div>' +
+        '<div class="stage-steps" style="margin:8px 0">' + stepsHtml + '</div>' +
+        (wait ? '<div class="progress"><i style="width:100%; background:var(--warning)"></i></div>' : '<div class="progress' + (t.stageIdx === 1 || t.stageIdx === 2 || t.stageIdx === 3 ? ' indet' : '') + '"><i id="task-bar-' + t.id + '" style="width:' + (t.progress || 0) + '%"></i></div>') +
+        '<div class="small muted" id="task-detail-' + t.id + '" style="margin-top:6px">' + esc(t.detail) + '</div>' +
+      '</div>';
+    }).join('');
+    $('#navTaskCount').textContent = String(state.tasks.length);
+  }
+
+  function renderHistory() {
+    let rows = state.history;
+    if (state.historyFilter === 'fail') rows = rows.filter(h => h.result !== 'ok');
+    if (state.historyFilter === 'change') rows = rows.filter(h => h.action.indexOf('检查') < 0);
+    if (!rows.length) {
+      $('#historyRows').innerHTML = '<div class="muted small" style="padding:20px; text-align:center">没有符合条件的记录</div>';
+      return;
+    }
+    $('#historyRows').innerHTML = rows.map(h => {
+      const cls = h.result === 'ok' ? 'b-success' : (h.result === 'fail' ? 'b-danger' : 'b-muted');
+      return '<div class="list-grid" style="grid-template-columns:100px 1.3fr 1.2fr 72px 116px; padding:9px 12px; border-bottom:1px solid var(--border); font-size:12px; align-items:center">' +
+        '<span class="muted">' + esc(h.time) + '</span><span class="ell" title="' + esc(h.name + ' · ' + h.action) + '">' + esc(h.name) + ' · ' + esc(h.action) + '</span>' +
+        '<span style="min-width:0"><span class="badge ' + cls + '" style="max-width:100%; overflow:hidden; text-overflow:ellipsis" title="' + esc(h.text) + '">' + esc(h.text) + '</span></span><span class="muted">' + esc(h.dur) + '</span>' +
+        '<div class="row" style="gap:4px; flex-wrap:nowrap"><button type="button" class="btn btn-xs" data-log="' + h.lg + '">查看日志</button>' + (h.result === 'fail' ? '<button type="button" class="btn btn-xs" data-retry-name="' + esc(h.name) + '">重试</button>' : '') + '</div></div>';
+    }).join('');
+  }
+
+  function renderLog() {
+    const lg = state.logs[state.selectedLogId] || state.logs.lg1;
+    $('#logTitle').textContent = lg.title;
+    $('#logPre').textContent = lg.text;
+    $('#structuredError').innerHTML = lg.err ? '<div class="alert alert-danger" style="margin-bottom:10px"><div><b>错误码 ' + esc(lg.err.code) + ' · 阶段 ' + esc(lg.err.stage) + '</b><div class="mono small wrap-any" style="margin-top:4px">' + esc(lg.err.text) + '</div><div class="small" style="margin-top:4px">建议：' + esc(lg.err.advice) + '</div></div></div>' : '';
+  }
+
+  function renderTools() {
+    $('#toolsRows').innerHTML = state.tools.map((t, idx) => {
+      const found = t.found && !(t.key === '7z' && state.scenario === 'no7z');
+      const badgeCls = found ? 'b-success' : (t.key === '7z' ? 'b-danger' : 'b-muted');
+      const badgeText = found ? '已就绪' : '未找到';
+      const shownPath = t.override || t.real || '—';
+      return '<div class="list-grid" style="grid-template-columns:140px 1.4fr 150px 1.2fr 124px; padding:10px 12px; border-bottom:1px solid var(--border); align-items:center">' +
+        '<div><div class="row" style="justify-content:space-between; gap:4px"><span style="font-weight:600">' + esc(t.name) + '</span><span class="tiny muted">' + esc(t.required) + '</span></div><div style="margin:3px 0 2px"><span class="badge ' + badgeCls + '">' + badgeText + '</span></div><div class="tiny muted">' + esc(t.role) + '</div></div>' +
+        '<div style="min-width:0"><div class="small mono wrap-any click-copy" data-tool-copy="' + esc(shownPath) + '" title="点击复制路径：' + esc(shownPath) + '">' + esc(shownPath) + '</div><div class="tiny muted" style="margin-top:2px">' + (t.override ? '手动指定（config.toml）' : ('来源：' + esc(t.source))) + '</div>' +
+          (!found && t.key === '7z' ? '<div class="tiny" style="color:var(--warning); margin-top:3px">需包含 7z.dll 并支持 Nsis；可自行执行 scoop install 7zip</div>' : '') + '</div>' +
+        '<div class="small">' + (found ? esc(t.version) : '—') + '<div class="tiny muted">' + esc(t.formats) + '</div></div>' +
+        '<input type="text" class="mono" data-tool-override="' + idx + '" value="' + esc(t.override) + '" placeholder="留空自动检测" aria-label="' + esc(t.name) + ' 手动覆盖路径" style="width:100%; font-size:11.5px">' +
+        '<div class="row" style="gap:4px; flex-wrap:nowrap"><button type="button" class="btn btn-xs" data-tool-browse="' + idx + '">浏览…</button><button type="button" class="btn btn-xs btn-ghost" data-tool-clear="' + idx + '" ' + (t.override ? '' : 'disabled') + ' title="清除手动指定，恢复自动检测">清除</button></div></div>';
+    }).join('');
+  }
+
+  /* Settings draft & snapshot helpers */
+  function markSettingsDirty() {
+    state.settingsDirty = true;
+    $('#settingsDirtyHint').innerHTML = '<span class="dirty-dot"></span><b style="color:var(--text); font-weight:500">有未保存更改</b> <span class="muted">· 保存时写入 config.toml，若文件被外部改过会先提示</span>';
+  }
+  function syncProxyFieldsVisibility() {
+    const custom = $('#sProxyMode').value === 'custom';
+    $('#customProxyField').style.display = custom ? 'flex' : 'none';
+    $('#proxyAuthField').style.display = custom ? 'flex' : 'none';
+  }
+  function syncTokenUI() {
+    const inp = $('#sToken');
+    if (inp) inp.placeholder = state.hasToken ? '已设置（不回显明文），输入新值则替换' : '未设置，输入 Token 可提升公开仓库额度';
+    const btn = $('#clearTokenBtn');
+    if (btn && btn.dataset.confirm !== '1') { btn.disabled = !state.hasToken; btn.textContent = '清除'; }
+    else if (btn && !state.hasToken) { btn.disabled = true; btn.textContent = '清除'; btn.dataset.confirm = ''; }
+  }
+  function applySettingsForm(s) {
+    $('#sDefaultRoot').value = s.defaultRoot;
+    $('#sMaxParallel').value = s.maxParallel;
+    $('#sPkgPref').value = s.packagePreference;
+    $('#sPrerelease').checked = !!s.prerelease;
+    $('#sAutoCheck').checked = !!s.autoCheck;
+    $('#sCarry').checked = !!s.carry;
+    $('#sKeepBackup').checked = !!s.keepBackup;
+    $('#sProxyMode').value = s.proxyMode;
+    $('#sProxyUrl').value = s.proxyUrl;
+    $('#sLogDays').value = s.logDays;
+    syncProxyFieldsVisibility();
+  }
+  function readSettingsForm() {
+    return {
+      defaultRoot: $('#sDefaultRoot').value.trim(),
+      maxParallel: $('#sMaxParallel').value,
+      packagePreference: $('#sPkgPref').value,
+      prerelease: $('#sPrerelease').checked,
+      autoCheck: $('#sAutoCheck').checked,
+      carry: $('#sCarry').checked,
+      keepBackup: $('#sKeepBackup').checked,
+      proxyMode: $('#sProxyMode').value,
+      proxyUrl: $('#sProxyUrl').value.trim(),
+      logDays: $('#sLogDays').value.trim()
+    };
+  }
+  function syncSettingsForm() {
+    applySettingsForm(state.savedSettings);
+    state.defaultRoot = state.savedSettings.defaultRoot;
+    state.tools.forEach((t, i) => { t.override = state.savedToolOverrides[i] || ''; });
+    $('#sProxyPass').value = '';
+    $('#sToken').value = '';
+    syncTokenUI();
+    renderTools();
+    state.settingsDirty = false;
+    $('#settingsDirtyHint').textContent = '当前设置与 config.toml 一致。';
+  }
+  function saveSettingsNow() {
+    const s = readSettingsForm();
+    if (!s.defaultRoot || !/^[A-Za-z]:[\\/]/.test(s.defaultRoot)) { toast('默认安装位置必须是绝对路径（例如 D:\\Apps）', 'danger'); return false; }
+    const days = Number(s.logDays);
+    if (!Number.isInteger(days) || days < 1 || days > 365) { toast('日志保留天数需为 1–365 之间的整数', 'danger'); return false; }
+    if (s.proxyMode === 'custom' && !/^(https?|socks5h?):\/\/.+/i.test(s.proxyUrl)) { toast('自定义代理地址需以 http://、https:// 或 socks5:// 开头', 'danger'); return false; }
+    if (state.scenario === 'extConflict') { openModal('externalConflict', {}); return 'conflict'; }
+    const hadPw = !!$('#sProxyPass').value;
+    state.savedSettings = s;
+    state.savedToolOverrides = state.tools.map(t => t.override);
+    const oldRoot = state.defaultRoot;
+    state.defaultRoot = s.defaultRoot;
+    if (s.defaultRoot !== oldRoot) {
+      state.apps.forEach(a => { if (!a.override && a.st === 'new') a.path = joinWin(state.defaultRoot, safeDirName(a.name) || a.name); });
+    }
+    if ($('#sToken').value.trim()) { state.hasToken = true; }
+    $('#sToken').value = '';
+    $('#sProxyPass').value = '';
+    syncTokenUI();
+    state.settingsDirty = false;
+    $('#settingsDirtyHint').textContent = '已保存 · 刚刚写入 config.toml' + (hadPw ? '（代理密码已存入凭据管理器）' : '');
+    toast('设置已保存到 config.toml（注释已保留）', 'success');
+    if (state.tab === 'apps') renderApps();
+    return true;
+  }
+
+  /* Menu popover */
+  let openMenuAppId = null;
+  function closeMenu() {
+    $('#menuRoot').innerHTML = '';
+    openMenuAppId = null;
+  }
+
+  function openPopMenu(anchor, items, onPick, menuKey, atCursor) {
+    if (openMenuAppId === menuKey) { closeMenu(); return; }
+    closeMenu();
+    openMenuAppId = menuKey;
+    $('#menuRoot').innerHTML = '<div class="menu-pop" role="menu">' + items.map(it => it.sep ? '<div class="menu-sep" role="separator"></div>' :
+      '<button type="button" role="menuitem" class="menu-item' + (it.danger ? ' danger' : '') + '" data-mi="' + it.k + '" ' + (it.dis ? 'disabled' : '') + (it.tip ? ' title="' + esc(it.tip) + '"' : '') + '><span>' + esc(it.t) + '</span>' + (it.hint ? '<span class="tiny muted">' + esc(it.hint) + '</span>' : '') + '</button>').join('') + '</div>';
+    const pop = $('#menuRoot .menu-pop');
+    const r = anchor.getBoundingClientRect();
+    pop.style.left = '0px'; pop.style.top = '0px'; pop.style.visibility = 'hidden';
+    const pw = pop.offsetWidth || 230;
+    const ph = pop.offsetHeight || 320;
+    let left = Math.min(window.innerWidth - pw - 8, Math.max(8, atCursor ? r.left : r.right - pw));
+    let top = atCursor ? r.top : (r.bottom + 4);
+    if (top + ph > window.innerHeight - 8) top = Math.max(8, (atCursor ? r.top : r.top) - ph - (atCursor ? 2 : 4));
+    if (top + ph > window.innerHeight - 8) top = Math.max(8, window.innerHeight - ph - 8);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px'; pop.style.visibility = 'visible';
+    $$('.menu-item[data-mi]', pop).forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const k = b.dataset.mi;
+      closeMenu();
+      onPick(k);
+    }));
+    const first = pop.querySelector('.menu-item:not(:disabled)');
+    if (first && atCursor) first.focus();
+  }
+
+  function appMenuItems(a) {
+    const no7z = state.scenario === 'no7z';
+    const runTip = no7z ? '未找到完整 7-Zip，请先在设置中指定' : '';
+    const launchIt = { k: 'launch', t: '启动', dis: a.st === 'new' || !a.mainExe, tip: a.st === 'new' ? '尚未安装，安装后可启动' : (!a.mainExe ? '未确定主程序，请在编辑软件中指定启动文件' : '') };
+    const rbIt = { k: 'rollback', t: '回滚到上一版本', dis: !a.backup, tip: !a.backup ? '暂无可用备份目录' : '' };
+    const uninstallIt = { k: 'uninstall', t: '卸载…', danger: true };
+
+    if (a.st === 'new') {
+      return [
+        { k: 'install', t: '安装', dis: no7z, tip: runTip }, { k: 'recheck', t: '检查更新' }, { k: 'edit', t: '编辑…' }, { k: 'github', t: '打开 GitHub 仓库' },
+        { sep: true }, { k: 'remove_entry', t: '移除条目', danger: true }
+      ];
+    }
+    if (a.st === 'downloading' || a.st === 'installing') {
+      return [
+        { k: 'cancel', t: '取消' }, { k: 'tasks', t: '查看任务日志' },
+        { sep: true },
+        { k: 'edit', t: '编辑…', dis: true, tip: '任务进行中暂不可编辑' }, { k: 'github', t: '打开 GitHub 仓库' }
+      ];
+    }
+    if (a.st === 'wait_root') {
+      return [
+        { k: 'root', t: '去确认根目录' },
+        { sep: true },
+        { k: 'github', t: '打开 GitHub 仓库' }, { k: 'cancel', t: '取消任务' }
+      ];
+    }
+    if (a.st === 'need_rule') {
+      return [
+        { k: 'edit_adv', t: '去设置' }, { k: 'test_match', t: '测试匹配' }, { k: 'asset_detail', t: '查看候选资源详情' },
+        { sep: true },
+        { k: 'recheck', t: '检查更新' }, { k: 'edit', t: '编辑…' }, { k: 'github', t: '打开 GitHub 仓库' },
+        { sep: true }, uninstallIt
+      ];
+    }
+    if (a.st === 'check_fail') {
+      return [
+        { k: 'recheck', t: '重试检查' }, { k: 'open_network', t: '前往网络设置' }, { k: 'asset_detail', t: '查看详情' },
+        { sep: true },
+        { k: 'edit', t: '编辑…' }, { k: 'github', t: '打开 GitHub 仓库' },
+        { sep: true }, uninstallIt
+      ];
+    }
+    if (a.st === 'update') {
+      return [
+        { k: 'install', t: '更新', dis: no7z, tip: runTip }, launchIt, { k: 'folder', t: '打开安装目录' },
+        { sep: true },
+        { k: 'recheck', t: '检查更新' }, { k: 'edit', t: '编辑…' }, { k: 'release', t: '查看 Release 说明' }, { k: 'github', t: '打开 GitHub 仓库' },
+        { sep: true },
+        { k: 'reinstall', t: '重新安装当前版本', dis: no7z, tip: runTip }, rbIt, uninstallIt
+      ];
+    }
+    // up_to_date: 重装属于低频维护，收进菜单末组；高频启动/目录/检查在前
+    return [
+      launchIt, { k: 'folder', t: '打开安装目录' }, { k: 'recheck', t: '检查更新' },
+      { sep: true },
+      { k: 'edit', t: '编辑…' }, { k: 'release', t: '查看 Release 说明' }, { k: 'github', t: '打开 GitHub 仓库' },
+      { sep: true },
+      { k: 'reinstall', t: '重新安装当前版本', dis: no7z, tip: runTip }, rbIt, uninstallIt
+    ];
+  }
+
+  function detailMenuItems(a) {
+    const no7z = state.scenario === 'no7z';
+    return [
+      { k: 'release', t: 'Release 说明' }, { k: 'recheck', t: '检查更新' }, { k: 'edit', t: '编辑…' }, { k: 'github', t: '打开 GitHub 仓库' },
+      { sep: true },
+      { k: 'copyPath', t: '复制路径' },
+      { k: 'reinstall', t: '重新安装当前版本', dis: a.st === 'new' || no7z, tip: a.st === 'new' ? '尚未安装' : (no7z ? '未找到完整 7-Zip' : '') },
+      { k: 'rollback', t: '回滚到上一版本', dis: !a.backup, tip: !a.backup ? '暂无可用备份目录' : '' }
+    ];
+  }
+
+  function showAppMenu(appId, anchor) {
+    const a = findApp(appId);
+    if (!a) return;
+    openPopMenu(anchor, appMenuItems(a), (k) => handleAppAction(k, a), 'app:' + a.id, false);
+  }
+
+  function handleAppAction(k, a) {
+    switch (k) {
+      case 'install': case 'reinstall': startInstall(a, false); break;
+      case 'recheck': simulateRecheck(a); break;
+      case 'edit_adv': openFormModal(a, true); break;
+      case 'edit': openFormModal(a, false); break;
+      case 'test_match':
+        openFormModal(a, true);
+        setTimeout(() => { const b = $('#testMatchBtn'); if (b) b.click(); }, 40);
+        break;
+      case 'asset_detail': state.selectedId = a.id; state.detailExpanded = true; switchTab('apps', true); break;
+      case 'root': openRootModal(a.id); break;
+      case 'cancel': cancelAppTask(a); break;
+      case 'tasks': switchTab('tasks', true); break;
+      case 'open_network': if (switchTab('settings')) flashCard('cardNetworkSettings'); break;
+      case 'launch': toast('已启动 ' + (a.mainExe || a.name) + '，工作目录为程序所在文件夹', 'success'); break;
+      case 'folder': toast('原型模拟：在资源管理器中打开 ' + a.path); break;
+      case 'github': toast('原型模拟：在浏览器中打开 https://github.com/' + a.repo); break;
+      case 'copyPath':
+        if (navigator.clipboard) navigator.clipboard.writeText(a.path).catch(() => {});
+        toast('已复制安装路径：' + a.path);
+        break;
+      case 'release': openModal('release', { app: a }); break;
+      case 'rollback': openModal('rollback', { app: a }); break;
+      case 'uninstall': openModal('uninstall', { app: a, permanentStage: false, simFull: false, confirmEntryOnly: false }); break;
+      case 'remove_entry': {
+        const idx = state.apps.findIndex(x => x.id === a.id);
+        if (idx < 0) break;
+        state.apps.splice(idx, 1);
+        renderApps();
+        toast('已移除条目「' + a.name + '」（尚未安装，无本地文件需要清理）', '', { label: '撤销', run: () => { if (!findApp(a.id)) { state.apps.splice(Math.min(idx, state.apps.length), 0, a); renderApps(); } } });
+        break;
+      }
+    }
+  }
+
+  /* Modal engine */
+  let modalState = null;
+  function openModal(type, data) {
+    modalState = Object.assign({ type: type }, data || {});
+    closeMenu();
+    renderModal(true);
+  }
+  function closeModal() {
+    modalState = null;
+    $('#modalRoot').innerHTML = '';
+  }
+  function modalShell(title, desc, bodyHtml, footHtml, sizeCls, idForFocus) {
+    return '<div class="modal-backdrop" id="modalBackdrop"><div class="modal ' + (sizeCls || '') + '" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
+      '<div class="modal-head"><div class="grow"><div class="modal-title" id="modalTitle">' + esc(title) + '</div>' + (desc ? '<div class="modal-desc">' + desc + '</div>' : '') + '</div><button type="button" class="btn btn-sm btn-ghost" data-close-modal aria-label="关闭">' + icon('close', 14) + '</button></div>' +
+      '<div class="modal-body" id="modalBody">' + bodyHtml + '</div>' +
+      (footHtml ? '<div class="modal-foot">' + footHtml + '</div>' : '') + '</div></div>';
+  }
+
+  function renderModal(resetScroll) {
+    const prevBody = $('#modalBody');
+    const keepScroll = !resetScroll && prevBody ? prevBody.scrollTop : 0;
+    if (!modalState) { $('#modalRoot').innerHTML = ''; return; }
+    const m = modalState;
+    let html = '';
+    if (m.type === 'form') html = renderFormModal(m);
+    else if (m.type === 'root') html = renderRootModal(m);
+    else if (m.type === 'rename') html = renderRenameModal(m);
+    else if (m.type === 'process') html = renderProcessModal(m);
+    else if (m.type === 'uninstall') html = renderUninstallModal(m);
+    else if (m.type === 'rollback') html = renderRollbackModal(m);
+    else if (m.type === 'release') html = renderReleaseModal(m);
+    else if (m.type === 'unmanaged') html = renderUnmanagedModal(m);
+    else if (m.type === 'externalConflict') html = renderExternalConflictModal(m);
+    else if (m.type === 'updateAll') html = renderUpdateAllModal(m);
+    else if (m.type === 'unsavedSettings') html = renderUnsavedSettingsModal(m);
+    $('#modalRoot').innerHTML = html;
+    const newBody = $('#modalBody');
+    if (newBody) newBody.scrollTop = keepScroll;
+
+    const bd = $('#modalBackdrop');
+    if (bd) bd.addEventListener('mousedown', (e) => {
+      if (e.target !== bd) return;
+      if (modalState && modalState.type === 'root') dismissRootModal(); else closeModal();
+    });
+    $$('[data-close-modal]').forEach(b => b.addEventListener('click', () => {
+      if (modalState && modalState.type === 'root') dismissRootModal(); else closeModal();
+    }));
+    bindModal(m.type);
+  }
+
+  /* Form modal */
+  function defaultFormDraft(app) {
+    return {
+      repo: app ? 'https://github.com/' + app.repo : '',
+      name: app ? app.name : '',
+      nameDirty: app ? !!app.nameLocked : false,
+      installMode: app && app.override ? 'override' : 'default',
+      installRoot: app && app.override ? app.override : 'E:\\Portable',
+      arch: app && app.arch ? app.arch : 'auto',
+      prerelease: 'inherit',
+      pkgPref: app && app.pkgPref ? app.pkgPref : 'inherit',
+      extractor: 'auto',
+      incKw: app && app.incKw ? app.incKw : '',
+      excKw: '',
+      carry: 'inherit',
+      extraKeep: '',
+      launchFile: app && app.mainExe ? app.mainExe : '',
+      portableEnv: false,
+      scStart: app && app.scStart ? true : false,
+      scDesk: app && app.scDesk ? true : false,
+      note: app && app.note ? app.note : '',
+      matchMode: 'unique',
+      matchDone: false,
+      matchLoading: false,
+      selectedCandidate: ''
+    };
+  }
+
+  function openFormModal(app, openAdv, draftOverride) {
+    modalState = { type: 'form', editId: app ? app.id : null, advOpen: !!openAdv, d: draftOverride || defaultFormDraft(app) };
+    renderModal(true);
+  }
+
+  function effectiveTargetPreview(d) {
+    const root = (d.installMode === 'override' ? (d.installRoot || '').trim() : state.defaultRoot) || '（未填写上级位置）';
+    const nm = safeDirName(d.name);
+    return joinWin(root, nm || '<软件名称>');
+  }
+
+  function repoHintContent(d) {
+    const v = d.repo.trim();
+    if (!v) return { text: '支持仓库完整链接或 owner/repo（仅公开仓库）', color: '' };
+    const p = parseRepo(v);
+    if (p) return { text: '将保存为 https://github.com/' + p.owner + '/' + p.repo, color: 'var(--success)' };
+    return { text: '地址格式不正确：请填写 github.com 仓库地址或 owner/repo', color: 'var(--danger)' };
+  }
+
+  function renderFormModal(m) {
+    const d = m.d;
+    const editing = !!m.editId;
+    const rh = repoHintContent(d);
+    const nameErr = d.name ? dirNameError(d.name) : '';
+    const prereleaseGlobal = $('#sPrerelease') && $('#sPrerelease').checked ? '包含预览版' : '仅正式版';
+    const body =
+      '<div id="formErr" class="field-err" style="display:none; margin-bottom:12px"></div>' +
+      '<div class="grid-2">' +
+        '<div class="field"><label for="fRepo">GitHub 仓库地址 *</label><input type="text" class="mono" id="fRepo" value="' + esc(d.repo) + '" placeholder="https://github.com/owner/repo" autocomplete="off"><div class="field-hint" id="repoHint" style="' + (rh.color ? 'color:' + rh.color : '') + '">' + esc(rh.text) + '</div></div>' +
+        '<div class="field"><label for="fName">软件名称 *</label><div class="row"><input type="text" class="grow' + (nameErr ? ' invalid' : '') + '" id="fName" value="' + esc(d.name) + '" placeholder="默认取仓库名" autocomplete="off"><button type="button" class="btn btn-sm" id="resetNameBtn" title="使用仓库名并解除手动锁定">恢复项目名</button></div><div class="field-hint" id="nameHint"' + (nameErr ? ' style="color:var(--danger)"' : '') + '>' + esc(nameErr || (d.nameDirty ? '已手动指定名称，修改仓库地址不会覆盖它' : '自动取自仓库名，手动修改后锁定')) + '</div></div>' +
+      '</div>' +
+      '<div class="box" style="margin-top:12px">' +
+        '<div class="grid-2">' +
+          '<div class="field"><label for="fInstallMode">安装位置</label><select id="fInstallMode"><option value="default" ' + (d.installMode === 'default' ? 'selected' : '') + '>跟随默认上级位置（' + esc(state.defaultRoot) + '）</option><option value="override" ' + (d.installMode === 'override' ? 'selected' : '') + '>单独指定上级位置</option></select></div>' +
+          '<div class="field" id="fCustomRootWrap" style="display:' + (d.installMode === 'override' ? 'flex' : 'none') + '"><label for="fInstallRoot">上级目录</label><div class="row"><input type="text" class="mono grow" id="fInstallRoot" value="' + esc(d.installRoot) + '"><button type="button" class="btn btn-sm" id="browseRootBtn">浏览…</button></div></div>' +
+        '</div>' +
+        '<div style="margin-top:10px" class="small">最终安装目录：<span class="mono" id="targetPreview" style="font-weight:600; color:var(--text)">' + esc(effectiveTargetPreview(d)) + '</span></div>' +
+        '<div class="tiny muted" style="margin-top:3px">会在所选上级目录下新建一层以软件名称命名的文件夹。</div>' +
+      '</div>' +
+      '<details class="adv" id="advBox" style="margin-top:12px" ' + (m.advOpen ? 'open' : '') + '>' +
+        '<summary>高级选项 <span class="muted" style="font-weight:400">（通常保持默认即可）</span></summary>' +
+        '<div class="grid-2" style="margin-top:12px">' +
+          '<div class="field"><label>预览版</label><select data-f="prerelease"><option value="inherit">跟随全局（' + prereleaseGlobal + '）</option><option value="off">不包含预览版</option><option value="on">包含预览版</option></select></div>' +
+          '<div class="field"><label>目标架构</label><select data-f="arch"><option value="auto">auto（跟随本机）</option><option value="x64">x64 / amd64</option><option value="arm64">arm64 / aarch64</option><option value="x86">x86 / 32 位</option></select></div>' +
+          '<div class="field"><label>包类型优先级</label><select data-f="pkgPref"><option value="inherit">跟随全局</option><option value="archive_first">优先 ZIP / 7z</option><option value="exe_first">优先离线 NSIS EXE</option><option value="archive_only">只用 ZIP / 7z</option></select></div>' +
+          '<div class="field"><label>解包器</label><select data-f="extractor"><option value="auto">自动识别并允许兜底</option><option value="7z">只用 7z</option><option value="innounp">只用 innounp</option><option value="dark">只用 dark</option></select></div>' +
+          '<div class="field"><label>附加包含关键词</label><input type="text" data-f="incKw" value="' + esc(d.incKw) + '" placeholder="如 portable, x64|amd64"><div class="field-hint">逗号分隔表示同时满足，竖线 | 表示任一满足</div></div>' +
+          '<div class="field"><label>附加排除关键词</label><input type="text" data-f="excKw" value="' + esc(d.excKw) + '" placeholder="默认已排除 Web Setup、blockmap"></div>' +
+          '<div class="field"><label>自动带回用户文件</label><select data-f="carry"><option value="inherit">跟随全局</option><option value="on">开启</option><option value="off">关闭</option></select></div>' +
+          '<div class="field"><label>额外保留路径</label><input type="text" data-f="extraKeep" value="' + esc(d.extraKeep) + '" placeholder="如 config, data（相对路径，逗号分隔）"></div>' +
+          '<div class="field"><label>启动文件（相对路径，可选）</label><input type="text" class="mono" data-f="launchFile" value="' + esc(d.launchFile) + '" placeholder="如 bin/tool.exe，留空自动识别"></div>' +
+          '<div class="field"><label>便携启动</label><label class="check-line" style="min-height:32px"><input type="checkbox" data-f-check="portableEnv" ' + (d.portableEnv ? 'checked' : '') + '> 启动时注入 PORTABLE_EXECUTABLE_DIR</label></div>' +
+        '</div>' +
+        '<div class="row" style="margin-top:10px; flex-wrap:wrap; gap:14px">' +
+          '<label class="check-line"><input type="checkbox" data-f-check="scStart" ' + (d.scStart ? 'checked' : '') + '> 开始菜单快捷方式</label>' +
+          '<label class="check-line"><input type="checkbox" data-f-check="scDesk" ' + (d.scDesk ? 'checked' : '') + '> 桌面快捷方式</label>' +
+          '<span class="tiny muted">只管理由本工具创建的快捷方式</span>' +
+        '</div>' +
+        '<div class="field" style="margin-top:10px"><label>备注</label><input type="text" data-f="note" value="' + esc(d.note) + '" placeholder="可选"></div>' +
+      '</details>' +
+      '<div class="box" style="margin-top:12px; background:var(--surface)">' +
+        '<div class="row" style="flex-wrap:wrap; gap:8px"><span style="font-weight:600">资源匹配预览</span><div class="grow"></div>' +
+          '<div class="proto-inline row" style="gap:6px; padding:3px 8px" title="原型演示开关：切换三种匹配结果"><span class="tiny">演示结果</span><select id="matchDemoMode" style="font-size:11.5px; padding:2px 6px"><option value="unique">唯一命中</option><option value="ambiguous">多候选同分</option><option value="none">无匹配资源</option></select></div>' +
+          '<button type="button" class="btn btn-sm" id="testMatchBtn">测试匹配</button>' +
+        '</div>' +
+        '<div id="matchBox" style="margin-top:8px">' + matchBoxHtml(m) + '</div>' +
+      '</div>';
+
+    const foot = '<button type="button" class="btn" data-close-modal>取消</button><button type="button" class="btn" id="saveOnlyBtn">仅保存</button><button type="button" class="btn btn-primary" id="saveInstallBtn">' + (editing ? '保存并更新' : '保存并安装') + '</button>';
+    return modalShell(editing ? '编辑软件 · ' + (findApp(m.editId) ? findApp(m.editId).name : '') : '添加软件', '仅带 * 为必填。名称默认取自仓库名，手动修改后会锁定；保存后写入 apps.json。', body, foot, '', 'fRepo');
+  }
+
+  function matchBoxHtml(m) {
+    const d = m.d;
+    if (d.matchLoading) return '<div class="row muted small"><span class="badge b-info">查询中</span> 正在读取公开 Release 列表与附件信息…</div>';
+    if (!d.matchDone) return '<span class="muted small">点击「测试匹配」预览将下载的附件。输入地址时不会自动请求 GitHub。</span>';
+    if (d.matchMode === 'none') {
+      return '<div class="alert alert-warn" style="margin:0"><div><b>没有匹配的安装包</b><div class="small">排除联网下载器（Web Setup）、校验文件和非目标架构附件后没有剩余候选。如果该仓库只发布预览版，可在高级选项中开启「包含预览版」。</div></div></div>';
+    }
+    const p = parseRepo(d.repo);
+    const base = p ? p.repo : 'app';
+    if (d.matchMode === 'ambiguous') {
+      const cands = [
+        { id: 'c1', name: base + '_2.4.0_win_x64_portable.zip', size: '48.2 MB', desc: '便携包 · 可补充关键词 portable' },
+        { id: 'c2', name: base + '_2.4.0_win_x64_full.zip', size: '96.5 MB', desc: '完整包（含额外运行时）· 可补充关键词 full' }
+      ];
+      return '<div class="alert alert-warn" style="margin-bottom:8px"><div><b>有 2 个附件得分相同，无法自动选定</b><div class="small">选择其中一个可自动生成关键词建议并重新测试；也可以直接在高级选项里填写包含关键词。</div></div></div>' +
+        cands.map(c => '<label class="radio-card' + (d.selectedCandidate === c.name ? ' checked' : '') + '" style="margin-top:6px; padding:8px 10px"><input type="radio" name="candPick" value="' + esc(c.name) + '" ' + (d.selectedCandidate === c.name ? 'checked' : '') + '><div class="grow"><div class="mono small" style="font-weight:600">' + esc(c.name) + '</div><div class="tiny muted">' + esc(c.size) + ' · ' + esc(c.desc) + '</div></div></label>').join('') +
+        '<div class="row" style="margin-top:8px; justify-content:flex-end"><button type="button" class="btn btn-xs btn-primary" id="applyCandKwBtn" ' + (d.selectedCandidate ? '' : 'disabled') + '>生成关键词并重测</button></div>';
+    }
+    const isExe = d.pkgPref === 'exe_first' || d.pkgPref === 'inherit';
+    const asset = isExe ? (base + '_2.4.0_x64-setup.exe') : (base + '-2.4.0-x86_64-pc-windows-msvc.zip');
+    return '<div class="box-accent"><div class="row" style="flex-wrap:wrap; gap:8px"><span class="badge b-success">唯一匹配</span><span class="mono small" style="font-weight:600">' + esc(asset) + '</span><span class="muted small">38.2 MB</span></div>' +
+      '<div class="small" style="margin-top:6px; color:var(--text-2)">匹配过程：正式版 v2.4.0（已排除预览版）→ 架构 x64（兼容 amd64 命名）→ 包类型与关键词筛选后唯一。</div>' +
+      '<div class="tiny muted" style="margin-top:3px">' + (isExe ? '离线 EXE 只提取其中的应用文件；若为 NSIS 包，只解匹配目标架构的 app-64.* 载荷。' : '压缩包解出后按确认的程序根目录放入安装目录。') + '</div></div>';
+  }
+
+  function updateNameHint(d) {
+    const hint = $('#nameHint');
+    const inp = $('#fName');
+    const err = d.name ? dirNameError(d.name) : '';
+    if (hint) {
+      hint.textContent = err || (!d.name ? '默认使用仓库名，手动修改后锁定' : (d.nameDirty ? '已手动指定名称，修改仓库地址不会覆盖它' : '自动取自仓库名'));
+      hint.style.color = err ? 'var(--danger)' : '';
+    }
+    if (inp) inp.classList.toggle('invalid', !!err);
+    const tp = $('#targetPreview');
+    if (tp) tp.textContent = effectiveTargetPreview(d);
+  }
+
+  function bindFormModal(m) {
+    const d = m.d;
+    $$('[data-f]').forEach(el => {
+      const k = el.dataset.f;
+      el.value = d[k];
+      el.addEventListener('change', () => {
+        d[k] = el.value;
+        if (k === 'pkgPref' && d.matchDone && $('#matchBox')) { $('#matchBox').innerHTML = matchBoxHtml(m); bindMatchInner(m); }
+      });
+    });
+    $$('[data-f-check]').forEach(el => {
+      el.checked = !!d[el.dataset.fCheck];
+      el.addEventListener('change', () => { d[el.dataset.fCheck] = el.checked; });
+    });
+    const adv = $('#advBox');
+    if (adv) adv.addEventListener('toggle', () => { m.advOpen = adv.open; });
+    const mm = $('#matchDemoMode'); if (mm) { mm.value = d.matchMode; mm.addEventListener('change', () => { d.matchMode = mm.value; d.matchDone = true; renderModal(); }); }
+
+    $('#fRepo').addEventListener('input', (e) => {
+      d.repo = e.target.value;
+      const rh = repoHintContent(d);
+      const hint = $('#repoHint');
+      hint.textContent = rh.text;
+      hint.style.color = rh.color;
+      const p = parseRepo(d.repo);
+      if (!d.nameDirty) {
+        d.name = p ? p.repo : '';
+        $('#fName').value = d.name;
+      }
+      updateNameHint(d);
+    });
+    $('#fName').addEventListener('input', (e) => {
+      d.name = e.target.value;
+      d.nameDirty = true;
+      updateNameHint(d);
+    });
+    $('#resetNameBtn').addEventListener('click', () => {
+      const p = parseRepo(d.repo);
+      d.name = p ? p.repo : '';
+      d.nameDirty = false;
+      $('#fName').value = d.name;
+      updateNameHint(d);
+      $('#fName').focus();
+    });
+    $('#fInstallMode').addEventListener('change', (e) => {
+      d.installMode = e.target.value;
+      $('#fCustomRootWrap').style.display = d.installMode === 'override' ? 'flex' : 'none';
+      $('#targetPreview').textContent = effectiveTargetPreview(d);
+    });
+    $('#fInstallRoot').addEventListener('input', (e) => { d.installRoot = e.target.value; $('#targetPreview').textContent = effectiveTargetPreview(d); });
+    $('#browseRootBtn').addEventListener('click', () => {
+      d.installRoot = 'E:\\Tools\\Portable';
+      $('#fInstallRoot').value = d.installRoot;
+      $('#targetPreview').textContent = effectiveTargetPreview(d);
+      toast('原型模拟：已选择上级目录 E:\\Tools\\Portable');
+    });
+    $('#testMatchBtn').addEventListener('click', () => {
+      const p = parseRepo(d.repo);
+      if (!p) { showFormErr('请先输入合法的 GitHub 仓库地址（https://github.com/所有者/仓库名 或 所有者/仓库名）。'); $('#fRepo').focus(); return; }
+      showFormErr('');
+      d.matchLoading = true;
+      $('#matchBox').innerHTML = matchBoxHtml(m);
+      setTimeout(() => {
+        if (!modalState || modalState !== m) return;
+        d.matchLoading = false; d.matchDone = true;
+        if (d.incKw.indexOf('msvc-solo') >= 0 || d.selectedCandidate) { d.matchMode = 'unique'; }
+        $('#matchBox').innerHTML = matchBoxHtml(m);
+        bindMatchInner(m);
+      }, 700);
+    });
+    bindMatchInner(m);
+
+    $('#saveOnlyBtn').addEventListener('click', () => commitForm(m, false));
+    $('#saveInstallBtn').addEventListener('click', () => commitForm(m, true));
+    setTimeout(() => { const el = $('#fRepo'); if (el) el.focus(); }, 20);
+  }
+
+  function bindMatchInner(m) {
+    $$('input[name="candPick"]').forEach(r => r.addEventListener('change', () => {
+      m.d.selectedCandidate = r.value;
+      renderModal();
+    }));
+    const apply = $('#applyCandKwBtn');
+    if (apply) apply.addEventListener('click', () => {
+      m.d.incKw = m.d.selectedCandidate.indexOf('full') >= 0 ? 'full' : 'portable';
+      m.d.selectedCandidate = '';
+      m.d.matchMode = 'unique';
+      m.advOpen = true;
+      renderModal();
+      toast('已加入包含关键词「' + m.d.incKw + '」，匹配结果已唯一', 'success');
+    });
+  }
+
+  function showFormErr(msg) {
+    const el = $('#formErr');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  function applyDraftNonPathFields(app, d) {
+    const p = parseRepo(d.repo);
+    if (p) app.repo = p.owner + '/' + p.repo;
+    app.pkgPref = d.pkgPref === 'inherit' ? 'archive_first' : d.pkgPref;
+    app.mainExe = (d.launchFile || '').trim();
+    app.note = d.note || '';
+    app.scStart = !!d.scStart;
+    app.scDesk = !!d.scDesk;
+    app.incKw = d.incKw || '';
+  }
+  function applyDraftPathFields(app, d) {
+    app.name = String(d.name || '').trim();
+    app.override = d.installMode === 'override' ? d.installRoot.trim() : '';
+    app.nameLocked = !!d.nameDirty;
+  }
+
+  function commitForm(m, alsoInstall) {
+    const d = m.d;
+    const p = parseRepo(d.repo);
+    if (!p) { showFormErr('请填写 https://github.com/所有者/仓库名，或直接粘贴 所有者/仓库名（仅支持公开仓库）。'); return; }
+    const name = d.name.trim();
+    const nmErr = dirNameError(name);
+    if (nmErr) { showFormErr(nmErr); updateNameHint(d); return; }
+    const dup = state.apps.find(a => a.name.toLowerCase() === name.toLowerCase() && a.id !== m.editId);
+    if (dup) { showFormErr('已存在同名软件「' + dup.name + '」，请换一个名称避免目录冲突。'); return; }
+    const effRoot = d.installMode === 'override' ? d.installRoot.trim() : state.defaultRoot;
+    if (!effRoot || !/^[A-Za-z]:[\\/]/.test(effRoot)) { showFormErr('上级位置必须是盘符绝对路径（例如 D:\\Apps）。'); return; }
+    const targetDir = joinWin(effRoot, safeDirName(name));
+    const clash = state.apps.find(a => a.id !== m.editId && a.path.toLowerCase() === targetDir.toLowerCase());
+    if (clash) { showFormErr('该安装目录已被条目「' + clash.name + '」使用，请修改软件名称或上级位置。'); return; }
+    const existing = m.editId ? findApp(m.editId) : null;
+
+    if (existing) {
+      const installed = existing.st !== 'new';
+      if (installed && targetDir.toLowerCase() !== existing.path.toLowerCase()) {
+        openModal('rename', { oldPath: existing.path, newPath: targetDir, app: existing, draft: d, choice: '', alsoInstall: alsoInstall, advOpen: m.advOpen });
+        return;
+      }
+      applyDraftPathFields(existing, d);
+      applyDraftNonPathFields(existing, d);
+      if (alsoInstall) { closeModal(); startInstall(existing, false); }
+      else { closeModal(); renderApps(); toast('已保存「' + existing.name + '」的设置到 apps.json', 'success'); }
+      return;
+    }
+
+    const newApp = {
+      id: 'u' + Date.now(), name: name, repo: p.owner + '/' + p.repo, cur: '', latest: d.matchDone && d.matchMode === 'unique' ? '2.4.0' : '',
+      st: 'new', path: targetDir, override: d.installMode === 'override' ? effRoot : '', asset: d.matchDone && d.matchMode === 'unique' ? '已在预览中匹配附件' : '尚未检查', assetSize: '—',
+      checked: d.matchDone ? '刚刚（仅预览）' : '尚未检查', pkgPref: d.pkgPref === 'inherit' ? 'archive_first' : d.pkgPref, hasRule: false, backup: false,
+      carried: [], mainExe: '', verified: '—', nameLocked: d.nameDirty, scStart: d.scStart, scDesk: d.scDesk
+    };
+    applyDraftPathFields(newApp, d);
+    applyDraftNonPathFields(newApp, d);
+    newApp.mainExe = (d.launchFile || '').trim() || (safeDirName(name).toLowerCase() + '.exe');
+    state.apps.push(newApp);
+    state.selectedId = newApp.id;
+    closeModal();
+    renderApps();
+    if (alsoInstall) startInstall(newApp, false);
+    else toast('已添加「' + name + '」到列表（仅保存，尚未下载）', 'success');
+  }
+
+  /* Root confirmation modal with coherent package samples */
+  function makeSamples() {
+    const baseExpanded = { '': true, 'resources': true, '$PLUGINSDIR': true, '$TEMP': true, 'inner_app-64': true, 'SourceDir': true, 'SourceDir/PFiles': true };
+    return {
+      tauri: {
+        shortLabel: 'Tauri NSIS',
+        pkgTitle: 'Tauri NSIS 安装包（已由 7z 解开外层）',
+        appName: 'Pot',
+        targetDir: 'D:\\Apps\\Pot',
+        payloadRule: '',
+        defaultRoot: '',
+        defaultExpanded: baseExpanded,
+        defaultIgnores: { '$PLUGINSDIR': true, '$TEMP': true, 'uninstall.exe': true, 'install.log': false },
+        note: '主程序与 resources 直接位于解包根目录。当前选中解包总根，勾选不需要复制的顶层项即可。',
+        nodes: [
+          { name: 'resources', path: 'resources', children: [{ name: 'assets', path: 'resources/assets' }, { name: 'icons', path: 'resources/icons' }] },
+          { name: '$PLUGINSDIR', path: '$PLUGINSDIR' },
+          { name: '$TEMP', path: '$TEMP' }
+        ],
+        files: {
+          '': [
+            { name: 'Pot.exe', size: '28.4 MB', bytes: 28400000, kind: 'main' },
+            { name: 'uninstall.exe', size: '94 KB', bytes: 94000, kind: 'uninstall' },
+            { name: 'install.log', size: '6 KB', bytes: 6144, kind: 'data' },
+            { name: 'pot.dll', size: '4.2 MB', bytes: 4200000, kind: 'dll' }
+          ],
+          'resources': [{ name: 'icon.png', size: '18 KB', bytes: 18000, kind: 'data' }],
+          'resources/assets': [{ name: 'index.js', size: '410 KB', bytes: 410000, kind: 'data' }, { name: 'index.css', size: '88 KB', bytes: 88000, kind: 'data' }],
+          'resources/icons': [{ name: 'tray.ico', size: '24 KB', bytes: 24000, kind: 'data' }],
+          '$PLUGINSDIR': [{ name: 'nsis_tauri_utils.dll', size: '310 KB', bytes: 310000, kind: 'dll' }, { name: 'System.dll', size: '12 KB', bytes: 12000, kind: 'dll' }],
+          '$TEMP': [{ name: 'MicrosoftEdgeWebview2Setup.exe', size: '1.8 MB', bytes: 1800000, kind: 'webview2' }]
+        }
+      },
+      electron: {
+        shortLabel: 'Electron NSIS',
+        pkgTitle: 'Electron NSIS 安装包（已按 x64 解开内层 app-64.7z，未混解其他架构）',
+        appName: 'draw.io',
+        targetDir: 'D:\\Apps\\draw.io',
+        payloadRule: 'PLUGINSDIR/app-64.7z',
+        defaultRoot: 'inner_app-64',
+        defaultExpanded: baseExpanded,
+        defaultIgnores: { '$PLUGINSDIR': true },
+        note: '已选定子目录 inner_app-64 作为程序根，目录内的文件会原样落到安装目录，不再多套一层外壳。',
+        nodes: [
+          { name: '$PLUGINSDIR', path: '$PLUGINSDIR' },
+          { name: 'inner_app-64', path: 'inner_app-64', children: [{ name: 'locales', path: 'inner_app-64/locales' }, { name: 'resources', path: 'inner_app-64/resources' }] }
+        ],
+        files: {
+          '': [],
+          '$PLUGINSDIR': [{ name: 'nsis7z.dll', size: '420 KB', bytes: 420000, kind: 'dll' }],
+          'inner_app-64': [
+            { name: 'draw.io.exe', size: '182.5 MB', bytes: 182500000, kind: 'main' },
+            { name: 'ffmpeg.dll', size: '4.1 MB', bytes: 4100000, kind: 'dll' },
+            { name: 'libEGL.dll', size: '520 KB', bytes: 520000, kind: 'dll' },
+            { name: 'chrome_200_percent.pak', size: '1.1 MB', bytes: 1100000, kind: 'data' },
+            { name: 'Uninstall draw.io.exe', size: '212 KB', bytes: 212000, kind: 'uninstall' }
+          ],
+          'inner_app-64/locales': [{ name: 'zh-CN.pak', size: '430 KB', bytes: 430000, kind: 'data' }, { name: 'en-US.pak', size: '390 KB', bytes: 390000, kind: 'data' }],
+          'inner_app-64/resources': [{ name: 'app.asar', size: '34.2 MB', bytes: 34200000, kind: 'data' }]
+        }
+      },
+      inno: {
+        shortLabel: 'Inno Setup',
+        pkgTitle: 'Inno Setup 安装包（已由 innounp 解包）',
+        appName: 'DemoPad',
+        targetDir: 'D:\\Apps\\DemoPad',
+        payloadRule: '',
+        defaultRoot: '{app}',
+        defaultExpanded: Object.assign({}, baseExpanded, { '{app}': true }),
+        defaultIgnores: {},
+        note: 'innounp 会把应用文件放在 {app} 目录下。选中 {app} 后，其中的内容会直接放入安装目录。',
+        nodes: [
+          { name: '{app}', path: '{app}', children: [{ name: 'lang', path: '{app}/lang' }] },
+          { name: 'tmp', path: 'tmp' }
+        ],
+        files: {
+          '': [],
+          '{app}': [{ name: 'DemoPad.exe', size: '9.6 MB', bytes: 9600000, kind: 'main' }, { name: 'unins000.exe', size: '1.2 MB', bytes: 1200000, kind: 'uninstall' }],
+          '{app}/lang': [{ name: 'zh-CN.lng', size: '32 KB', bytes: 32768, kind: 'data' }],
+          'tmp': [{ name: 'setup-readme.txt', size: '2 KB', bytes: 2048, kind: 'data' }]
+        }
+      },
+      msi: {
+        shortLabel: 'MSI（7z）',
+        pkgTitle: 'MSI 安装包（已用 7z 解开 Compound 容器与外层 CAB）',
+        appName: 'DemoTool',
+        targetDir: 'D:\\Apps\\DemoTool',
+        payloadRule: '',
+        defaultRoot: 'SourceDir/PFiles/DemoTool',
+        defaultExpanded: baseExpanded,
+        defaultIgnores: {},
+        note: 'MSI 只用 7z 解包。文件名层级由 Windows Installer 数据库决定，请确认主程序所在的子目录。',
+        nodes: [
+          { name: 'SourceDir', path: 'SourceDir', children: [{ name: 'PFiles', path: 'SourceDir/PFiles', children: [{ name: 'DemoTool', path: 'SourceDir/PFiles/DemoTool' }] }] },
+          { name: 'SystemFolder', path: 'SystemFolder' }
+        ],
+        files: {
+          '': [],
+          'SourceDir': [],
+          'SourceDir/PFiles': [],
+          'SourceDir/PFiles/DemoTool': [{ name: 'DemoTool.exe', size: '16.2 MB', bytes: 16200000, kind: 'main' }, { name: 'helper.dll', size: '2.1 MB', bytes: 2100000, kind: 'dll' }],
+          'SystemFolder': [{ name: 'some.dll', size: '900 KB', bytes: 900000, kind: 'dll' }]
+        }
+      }
+    };
+  }
+
+  function openRootModal(appId) {
+    const samples = makeSamples();
+    const a = (appId && findApp(appId)) || findApp('pot') || state.apps[0];
+    const s = samples.tauri;
+    openModal('root', { appId: a ? a.id : null, sampleKey: 'tauri', samples: samples, selected: s.defaultRoot, expanded: Object.assign({}, s.defaultExpanded), ignores: Object.assign({}, s.defaultIgnores) });
+  }
+
+  function visibleTreeRows(sample, expanded) {
+    const rows = [{ name: '解包输出总根', path: '', depth: 0, isRootRow: true, hasChildren: true }];
+    function walk(list, depth) {
+      (list || []).forEach(n => {
+        rows.push({ name: n.name, path: n.path, depth: depth, hasChildren: !!(n.children && n.children.length) });
+        if (n.children && expanded[n.path]) walk(n.children, depth + 1);
+      });
+    }
+    if (expanded[''] !== false) walk(sample.nodes, 1);
+    return rows;
+  }
+
+  function findDirNode(nodes, path) {
+    for (const n of (nodes || [])) {
+      if (n.path === path) return n;
+      const sub = findDirNode(n.children, path);
+      if (sub) return sub;
+    }
+    return null;
+  }
+
+  function topLevelEntries(sample) {
+    const dirs = (sample.nodes || []).map(n => ({ name: n.name, kindLabel: '目录' }));
+    const files = (sample.files[''] || []).map(f => ({ name: f.name, kindLabel: '文件' }));
+    return dirs.concat(files);
+  }
+
+  function isBadExe(nm) {
+    const l = nm.toLowerCase();
+    return l.indexOf('unins') === 0 || l.indexOf('卸载') === 0 || l.indexOf('microsoftedge') === 0 || l.indexOf('webview2') >= 0 ||
+      l.indexOf('vcredist') === 0 || l.indexOf('vc_redist') === 0 || l.indexOf('dxsetup') === 0 || l.indexOf('ndp') === 0 || l === 'setup.exe';
+  }
+
+  function renderRootModal(m) {
+    const sample = m.samples[m.sampleKey];
+    const selectedPath = m.selected;
+    const files = (sample.files[selectedPath] || []).filter(f => f.kind !== 'note');
+    const goodExes = files.filter(f => f.kind === 'main' || (f.name.toLowerCase().endsWith('.exe') && !isBadExe(f.name)));
+    const valid = goodExes.length > 0;
+    const isRoot = selectedPath === '';
+    const sampleTabs = Object.keys(m.samples).map(k => '<button type="button" class="btn btn-xs' + (k === m.sampleKey ? ' btn-soft-primary' : '') + '" data-root-sample="' + k + '">' + esc(m.samples[k].shortLabel) + '</button>').join('');
+
+    const treeHtml = visibleTreeRows(sample, m.expanded).map(r => {
+      const indent = r.depth * 16;
+      const list = (sample.files[r.path] || []).filter(f => f.kind !== 'note');
+      const fcnt = list.length;
+      const exeCount = list.filter(f => f.name.toLowerCase().endsWith('.exe') && !isBadExe(f.name)).length;
+      const isSel = r.path === selectedPath;
+      const chev = r.hasChildren
+        ? '<button type="button" class="chev" data-tree-toggle="' + esc(r.path) + '" aria-label="展开或折叠目录">' + icon(m.expanded[r.path] ? 'chevronDown' : 'chevronRight', 12) + '</button>'
+        : '<span class="chev-spacer"></span>';
+      const countText = exeCount ? (fcnt + ' 项 · ' + exeCount + ' exe') : (fcnt + ' 项');
+      return '<div class="tree-item' + (isSel ? ' selected' : '') + '" style="padding-left:' + (6 + indent) + 'px" data-tree-select="' + esc(r.path) + '">' +
+        chev + '<span class="tree-ico">' + icon('folder', 14) + '</span>' +
+        '<span class="grow ell" title="' + esc(r.path || '.') + '">' + esc(r.name) + '</span>' +
+        '<span class="tiny muted mono" style="margin-left:auto; white-space:nowrap">' + countText + '</span>' +
+      '</div>';
+    }).join('');
+
+    const fileRows = files.length ? files.map(f => {
+      const tag = f.kind === 'main' ? '<span class="badge b-success">主程序候选</span>'
+        : (f.kind === 'webview2' ? '<span class="badge b-warning">运行库安装器</span>'
+        : (f.kind === 'uninstall' ? '<span class="badge b-muted">卸载程序</span>'
+        : (f.kind === 'dll' ? '<span class="badge b-muted">动态库</span>' : '<span class="muted">文件</span>')));
+      return '<tr><td class="mono ell" title="' + esc(f.name) + '">' + esc(f.name) + '</td><td style="width:78px">' + esc(f.size) + '</td><td style="width:108px">' + tag + '</td></tr>';
+    }).join('') : '<tr><td colspan="3" class="muted" style="text-align:center; padding:22px">该目录下没有直接文件，请选择包含程序的子目录</td></tr>';
+
+    const totalMB = files.reduce((s, f) => s + (f.bytes || 0), 0) / (1024 * 1024);
+
+    const ignoreSection = isRoot ?
+      '<div class="box" style="margin-top:10px; background:var(--surface)">' +
+        '<div class="row" style="flex-wrap:wrap; justify-content:space-between; margin-bottom:4px"><span class="small" style="font-weight:600">顶层忽略清单</span><span class="tiny muted">勾选的项目不会复制到安装目录（仅选中解包总根时生效）</span></div>' +
+        '<div class="row" style="flex-wrap:wrap; gap:6px 16px">' +
+          (topLevelEntries(sample).map(en => '<label class="check-line" style="padding:3px 0"><input type="checkbox" data-ignore-key="' + esc(en.name) + '" ' + (m.ignores[en.name] ? 'checked' : '') + '><span class="mono">' + esc(en.name) + '</span><span class="tiny muted">' + en.kindLabel + '</span></label>').join('') || '<span class="small muted">总根下没有顶层项</span>') +
+        '</div>' +
+      '</div>' :
+      '<div class="box" style="margin-top:10px"><span class="small"><b>已选择子目录</b> <span class="mono">' + esc(selectedPath.replace(/\//g, '\\')) + '</span></span><div class="small muted" style="margin-top:4px">该目录内的全部文件原样完整保留，外层包装目录自动去除，无需设置顶层忽略。</div></div>';
+
+    let mappedItems = [];
+    if (isRoot) {
+      (sample.nodes || []).forEach(n => { if (!m.ignores[n.name]) mappedItems.push(n.name + '\\'); });
+      (sample.files[''] || []).forEach(f => { if (!m.ignores[f.name]) mappedItems.push(f.name); });
+    } else {
+      const dirNode = findDirNode(sample.nodes, selectedPath);
+      if (dirNode && dirNode.children) dirNode.children.forEach(c => mappedItems.push(c.name + '\\'));
+      files.forEach(f => mappedItems.push(f.name));
+    }
+    const activeIgnores = isRoot ? Object.keys(m.ignores).filter(k => m.ignores[k]).length : 0;
+    const rootPattern = toRootPattern(isRoot ? '.' : selectedPath);
+
+    const body =
+      '<div class="proto-inline row" style="flex-wrap:wrap; gap:6px; margin-bottom:10px"><span class="tiny">包结构样本（原型切换）</span>' + sampleTabs + '</div>' +
+      '<div class="alert alert-info" style="margin-bottom:10px"><div><div class="small" style="font-weight:600">' + esc(sample.pkgTitle) + '</div><div class="small">' + esc(sample.note) + '</div></div></div>' +
+      '<div class="root-layout">' +
+        '<div class="tree-pane"><div class="pane-head">目录树 · 点击目录行选择程序根</div><div class="tree-scroll">' + treeHtml + '</div></div>' +
+        '<div class="file-pane"><div class="pane-head">直接文件 ' + files.length + ' 个 · 约 ' + totalMB.toFixed(1) + ' MB</div><div class="file-scroll"><table class="mini-table"><thead><tr><th>文件名</th><th>大小</th><th>识别</th></tr></thead><tbody>' + fileRows + '</tbody></table></div>' +
+          '<div style="padding:8px 10px; border-top:1px solid var(--border); font-size:12px; display:flex; align-items:center; gap:7px; flex-wrap:wrap">' +
+            (valid ? '<span class="badge b-success">校验通过</span> <span class="muted">找到主程序 <span class="mono">' + esc(goodExes[0].name) + '</span></span>' : '<span class="badge b-danger">校验未通过</span> <span class="muted">未找到可用主程序 .exe（已排除卸载程序与运行库安装器）</span>') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      ignoreSection +
+      '<div class="box-accent" style="margin-top:10px; background:var(--surface)">' +
+        '<div class="small" style="font-weight:600">安装后落地预览 <span class="mono" style="margin-left:4px">' + esc(sample.targetDir) + '</span></div>' +
+        (mappedItems.length ? '<div class="chip-wrap">' + mappedItems.slice(0, 18).map(x => '<span class="chip">' + esc(x) + '</span>').join('') + (mappedItems.length > 18 ? '<span class="tiny muted">等 ' + mappedItems.length + ' 项</span>' : '') + '</div>' : '<div class="small" style="color:var(--danger); margin-top:5px">当前勾选会复制出空目录，请调整忽略项</div>') +
+        '<div class="mono tiny wrap-any" style="margin-top:8px; color:var(--text-2)">root_pattern = &quot;' + esc(rootPattern) + '&quot; · payload_rule = &quot;' + esc(sample.payloadRule) + '&quot; · 忽略 ' + activeIgnores + ' 项</div>' +
+        '<div class="tiny muted" style="margin-top:3px">下次更新优先套用这条规则；套不上或匹配到多个目录时会重新请你确认。</div>' +
+      '</div>';
+
+    const confirmDisabled = (!valid || !mappedItems.length) ? 'disabled' : '';
+    const foot = '<div class="modal-foot-left">' + (!valid ? '<span class="small" style="color:var(--danger)">请先选择包含主程序的目录</span>' : (mappedItems.length ? '<span class="small muted">确认前不会修改现有安装目录</span>' : '<span class="small" style="color:var(--danger)">落地内容为空，不能安装</span>')) + '</div>' +
+      '<button type="button" class="btn" id="cancelInstallRootBtn">取消安装</button><button type="button" class="btn btn-primary" id="confirmRootBtn" ' + confirmDisabled + '>确认根目录并安装</button>';
+    return modalShell('选择程序根目录', '样本软件：' + esc(sample.appName) + ' · 首次安装需手动确认，后续更新优先沿用此规则。关闭窗口不会取消任务。', body, foot, 'wide');
+  }
+
+  function bindRootModal(m) {
+    $$('[data-root-sample]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.rootSample;
+      const s = m.samples[k];
+      m.sampleKey = k;
+      m.selected = s.defaultRoot;
+      m.expanded = Object.assign({}, s.defaultExpanded);
+      m.ignores = Object.assign({}, s.defaultIgnores);
+      renderModal(true);
+    }));
+    $$('[data-tree-select]').forEach(el => el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-tree-toggle]')) return;
+      m.selected = el.dataset.treeSelect;
+      renderModal();
+    }));
+    $$('[data-tree-toggle]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const p = b.dataset.treeToggle;
+      m.expanded[p] = !m.expanded[p];
+      renderModal();
+    }));
+    $$('[data-ignore-key]').forEach(c => c.addEventListener('change', () => { m.ignores[c.dataset.ignoreKey] = c.checked; renderModal(); }));
+    $('#cancelInstallRootBtn').addEventListener('click', () => {
+      const a = findApp(m.appId);
+      state.tasks = state.tasks.filter(t => t.appId !== m.appId);
+      if (a) { a.st = a.cur ? (a.cur === a.latest ? 'ok' : 'update') : 'new'; }
+      closeModal(); renderApps(); renderActiveTasks();
+      toast('已取消安装并清理临时解包目录，现有版本未改动', 'warning');
+    });
+    $('#confirmRootBtn').addEventListener('click', () => {
+      const a = findApp(m.appId);
+      if (a) {
+        const hadPrev = !!a.cur;
+        a.hasRule = true;
+        a.st = 'ok';
+        a.cur = a.latest || a.cur || '1.0.0';
+        a.verified = 'SHA-256 已校验';
+        a.backup = hadPrev || a.backup;
+        a.note = '';
+        state.tasks = state.tasks.filter(t => t.appId !== m.appId);
+        state.selectedId = a.id;
+        state.history.unshift({ id: 'h' + Date.now(), lg: 'lg3', time: '刚刚', name: a.name, action: '确认根目录并安装', result: 'ok', text: '成功：更新至 ' + a.cur, dur: '3.8s' });
+      }
+      closeModal(); renderApps(); renderActiveTasks(); renderHistory();
+      toast('已保存根目录规则并完成安装', 'success');
+    });
+  }
+
+  function dismissRootModal() {
+    // Mirrors Viva Modal behavior: Esc/backdrop sets open=false; task stays paused in wait_root, staging preserved.
+    closeModal();
+    toast('已收起窗口：任务仍在等待确认根目录（不占并发名额），可随时点「去确认」继续');
+  }
+
+  function renderRenameModal(m) {
+    const opts = [
+      { v: 'move', t: '移动文件夹到新路径', d: '将现有文件夹移动到新路径，并同步更新安装记录与自建快捷方式目标。同盘直接改名；跨磁盘会先复制校验，再把旧目录移入回收站。新目录已存在或程序运行中时不会执行。' },
+      { v: 'keep', t: '保留旧文件夹', d: '仅更新名称和设置，文件夹位置不变；后续更新仍写入当前目录 ' + m.oldPath + '，不会在新目录另装一份。' },
+      { v: 'cancel', t: '取消本次路径相关修改', d: '放弃本次名称和上级位置的改动，恢复为修改前的值；表单里的其他设置照常保存。' }
+    ];
+    const body =
+      '<div class="box" style="margin-bottom:12px; background:var(--surface)">' +
+        '<div class="small muted">当前安装目录</div><div class="mono wrap-any" style="margin:2px 0 10px">' + esc(m.oldPath) + '</div>' +
+        '<div class="small muted">修改后的目标目录</div><div class="mono wrap-any" style="margin-top:2px; font-weight:600">' + esc(m.newPath) + '</div>' +
+      '</div>' +
+      '<div class="col" style="gap:8px">' + opts.map(o => '<label class="radio-card' + (m.choice === o.v ? ' checked' : '') + '"><input type="radio" name="renameChoice" value="' + o.v + '" ' + (m.choice === o.v ? 'checked' : '') + '><div><div style="font-weight:600; color:var(--text)">' + esc(o.t) + '</div><div class="small muted" style="margin-top:3px">' + esc(o.d) + '</div></div></label>').join('') + '</div>';
+    const foot = '<div class="modal-foot-left"><span class="small muted">请选择一种处理方式</span></div><button type="button" class="btn" id="backToFormFromRenameBtn">返回编辑</button><button type="button" class="btn btn-primary" id="renameConfirmBtn" ' + (m.choice ? '' : 'disabled') + '>确认</button>';
+    return modalShell('安装目录将发生变化', '名称或上级位置的修改会改变已安装软件的目录路径。', body, foot, '', '');
+  }
+
+  function bindRenameModal(m) {
+    $$('input[name="renameChoice"]').forEach(r => r.addEventListener('change', () => { m.choice = r.value; renderModal(); }));
+    $('#backToFormFromRenameBtn').addEventListener('click', () => {
+      modalState = { type: 'form', editId: m.app.id, advOpen: !!m.advOpen, d: m.draft };
+      renderModal(true);
+    });
+    $('#renameConfirmBtn').addEventListener('click', () => {
+      const a = m.app;
+      if (!m.choice) return;
+      if (m.choice === 'move') {
+        applyDraftPathFields(a, m.draft);
+        applyDraftNonPathFields(a, m.draft);
+        a.path = m.newPath;
+        state.history.unshift({ id: 'h' + Date.now(), lg: 'lg3', time: '刚刚', name: a.name, action: '迁移目录', result: 'ok', text: '成功：已移动到新目录', dur: '0.6s' });
+        closeModal(); renderApps(); renderHistory();
+        toast('文件夹已移动到 ' + m.newPath, 'success');
+        if (m.alsoInstall) startInstall(a, false);
+      } else if (m.choice === 'keep') {
+        applyDraftPathFields(a, m.draft);
+        applyDraftNonPathFields(a, m.draft);
+        closeModal(); renderApps();
+        toast('已更新名称并保留旧文件夹，后续更新仍写入 ' + a.path, 'success');
+        if (m.alsoInstall) startInstall(a, false);
+      } else {
+        applyDraftNonPathFields(a, m.draft);
+        closeModal(); renderApps();
+        toast('已保留原安装路径，其他设置已保存', 'success');
+      }
+    });
+  }
+
+  function renderProcessModal(m) {
+    const dir = m.dir || 'D:\\Apps\\Pot';
+    const list = m.pids || [{ name: 'Pot.exe', pid: 12480 }, { name: 'Pot.exe', pid: 12512 }, { name: 'crash-helper.exe', pid: 12804 }];
+    m.pids = list;
+    list.forEach(p => { if (!p.path) p.path = dir + '\\' + p.name; });
+    const cols = 'grid-template-columns:1.1fr 76px minmax(0, 1.9fr)';
+    const body =
+      '<div class="alert alert-warn"><div>检测到 <b>' + list.length + '</b> 个进程的可执行文件位于安装目录内。替换目录前需要先退出这些程序。</div></div>' +
+      '<div class="app-list"><div class="list-grid list-head" style="' + cols + '"><span>进程名</span><span>PID</span><span>可执行文件路径</span></div>' +
+        list.map(p => '<div class="list-grid list-row" style="' + cols + '; min-height:38px; padding:6px 12px; cursor:default"><span class="mono small ell" title="' + esc(p.name) + '">' + esc(p.name) + '</span><span class="mono small muted">' + p.pid + '</span><span class="mono small muted ell" title="' + esc(p.path) + '">' + esc(p.path) + '</span></div>').join('') + '</div>' +
+      (m.confirmKill ?
+        '<div class="alert alert-danger" style="margin-top:12px; margin-bottom:0"><div class="grow"><b>确认强制结束以下进程？</b><div class="small" style="margin:4px 0 6px">强制结束可能导致未保存的数据丢失。执行前会再次核对每个 PID 对应的程序路径仍位于该安装目录内。</div>' +
+          '<div class="mono tiny wrap-any" style="margin-bottom:8px">' + list.map(p => esc(p.name + ' (PID ' + p.pid + ')')).join('，') + '</div>' +
+          '<label class="check-line"><input type="checkbox" id="killAck"> 我确认结束以上 ' + list.length + ' 个进程</label></div></div>' :
+        '<div class="tiny muted" style="margin-top:10px">建议在软件内正常退出后点击「重新检测并继续」；工具默认不会自动结束进程。</div>');
+
+    const foot = (m.confirmKill ?
+      '<button type="button" class="btn" id="backFromKillBtn">返回</button><button type="button" class="btn btn-danger" id="doKillBtn" disabled>确认结束进程并继续</button>' :
+      '<div class="modal-foot-left"><button type="button" class="btn" id="cancelProcBtn">取消本次更新</button></div><button type="button" class="btn btn-danger-soft" id="askKillBtn">结束列出的进程…</button><button type="button" class="btn btn-primary" id="retryProcBtn">重新检测并继续</button>');
+    return modalShell('软件正在运行', '进程检测按可执行文件真实路径匹配，可覆盖多进程与后台子进程。', body, foot, '');
+  }
+
+  function bindProcessModal(m) {
+    const ack = $('#killAck');
+    if (ack) ack.addEventListener('change', () => { $('#doKillBtn').disabled = !ack.checked; });
+    const bk = $('#backFromKillBtn'); if (bk) bk.addEventListener('click', () => { m.confirmKill = false; renderModal(); });
+    const dk = $('#doKillBtn'); if (dk) dk.addEventListener('click', () => { closeModal(); toast('已结束确认的进程，正在重新检测并继续任务', 'success'); });
+    const ak = $('#askKillBtn'); if (ak) ak.addEventListener('click', () => { m.confirmKill = true; renderModal(); });
+    const rt = $('#retryProcBtn'); if (rt) rt.addEventListener('click', () => { closeModal(); toast('已重新检测：安装目录内没有正在运行的程序，继续任务', 'success'); });
+    const cc = $('#cancelProcBtn'); if (cc) cc.addEventListener('click', () => {
+      const a = m.appId ? findApp(m.appId) : null;
+      closeModal();
+      if (a) cancelAppTask(a); else toast('已取消本次更新，临时文件已清理');
+    });
+  }
+
+  function pushUninstallHistory(a, ok, text) {
+    state.history.unshift({ id: 'h' + Date.now() + Math.random(), lg: 'lg4', time: '刚刚', name: a.name, action: '卸载', result: ok ? 'ok' : 'cancel', text: text, dur: ok ? '1.7s' : '0.2s' });
+  }
+
+  function renderUninstallModal(m) {
+    const a = m.app;
+    const items = [
+      { label: '安装目录', path: a.path, size: '186.4 MB', cond: a.st !== 'new' },
+      { label: '同级隐藏备份', path: backupDirFor(a), size: '178.1 MB', cond: !!a.backup },
+      { label: '开始菜单快捷方式（本工具创建）', path: 'C:\\Users\\User\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\' + a.name + '.lnk', size: '1 KB', cond: !!a.scStart },
+      { label: '桌面快捷方式（本工具创建）', path: 'C:\\Users\\User\\Desktop\\' + a.name + '.lnk', size: '1 KB', cond: !!a.scDesk }
+    ].filter(x => x.cond !== false);
+
+    if (m.permanentStage) {
+      const body =
+        '<div class="proto-inline" style="margin-bottom:10px">原型模拟：文件超出回收站容量时，Windows 会弹出系统原生确认框（正式版直接交给系统弹出，不另画确认页）。点击「否」会中止整个卸载。</div>' +
+        '<div class="sys-dialog" role="group" aria-label="模拟的 Windows 回收站确认框">' +
+          '<div class="sys-dialog-head">回收站</div>' +
+          '<div class="sys-dialog-body">该项目太大，无法放入回收站。是否要永久删除它？' +
+            '<div class="mono tiny muted wrap-any" style="margin-top:8px">' + items.map(it => esc(it.path)).join('<br>') + '</div>' +
+          '</div>' +
+          '<div class="sys-dialog-foot"><button type="button" class="btn" id="sysPermYesBtn">是(Y)</button><button type="button" class="btn" id="sysPermNoBtn">否(N)</button></div>' +
+        '</div>';
+      return modalShell('卸载软件', '以下内容由系统对话框决定是否继续永久删除', body, '', '');
+    }
+
+    const entryOnlyConfirm = m.confirmEntryOnly ?
+      '<div class="alert alert-warn" style="margin-top:12px; margin-bottom:0"><div><b>仅移除条目，保留文件</b><div class="small">将仅从列表删除此条目，<b>保留磁盘上的安装目录、备份和快捷方式</b>。确定？</div></div></div>' : '';
+    const body =
+      '<div class="alert alert-warn"><div>确认卸载 <b>' + esc(a.name) + '</b>？以下由本工具管理的文件将<strong>移入 Windows 回收站</strong>（可在回收站还原），随后从列表移除条目。</div></div>' +
+      '<div class="app-list" style="margin-bottom:10px">' + items.map((it, idx) => '<div style="padding:8px 11px' + (idx === items.length - 1 ? '' : '; border-bottom:1px solid var(--border)') + '"><div class="row" style="justify-content:space-between; gap:12px"><span class="small muted">' + esc(it.label) + '</span><span class="mono small muted">' + esc(it.size) + '</span></div><div class="mono small wrap-any" style="margin-top:2px">' + esc(it.path) + '</div></div>').join('') + '</div>' +
+      '<div class="small muted">不会删除 <span class="mono">%APPDATA%</span>、<span class="mono">%LOCALAPPDATA%</span> 中的个人配置与数据，也不会动非本工具创建的同名快捷方式。若体积超出回收站容量，Windows 会询问是否永久删除，点「否」即可取消卸载。</div>' +
+      '<div class="proto-inline" style="margin-top:12px"><label class="check-line" style="font-size:12px; color:var(--muted)"><input type="checkbox" id="simRecycleFull" ' + (m.simFull ? 'checked' : '') + '> 原型演示开关：模拟回收站放不下（触发系统原生确认框）</label></div>' +
+      entryOnlyConfirm;
+
+    const foot = m.confirmEntryOnly
+      ? '<button type="button" class="btn" id="backFromEntryOnlyBtn">返回</button><button type="button" class="btn btn-danger" id="confirmEntryOnlyBtn">确定移除条目（保留文件）</button>'
+      : '<div class="modal-foot-left"><button type="button" class="btn-link" id="removeEntryOnlyBtn">仅移除条目（保留文件）</button></div><button type="button" class="btn" data-close-modal>取消</button><button type="button" class="btn btn-danger" id="doRecycleUninstallBtn">移入回收站并移除条目</button>';
+    return modalShell('卸载软件', '执行前会先检查安装目录内是否有正在运行的程序。', body, foot, '');
+  }
+
+  function bindUninstallModal(m) {
+    const removeEntry = () => { state.apps = state.apps.filter(x => x.id !== m.app.id); state.tasks = state.tasks.filter(t => t.appId !== m.app.id); };
+    const sf = $('#simRecycleFull');
+    if (sf) sf.addEventListener('change', () => { m.simFull = sf.checked; });
+    const yes = $('#sysPermYesBtn'); if (yes) yes.addEventListener('click', () => {
+      removeEntry();
+      pushUninstallHistory(m.app, true, '成功：已永久删除并移除条目');
+      closeModal(); renderApps(); renderHistory();
+      toast('已按系统确认永久删除并移除条目（模拟）', 'warning');
+    });
+    const no = $('#sysPermNoBtn'); if (no) no.addEventListener('click', () => {
+      pushUninstallHistory(m.app, false, '已取消：本地文件保持不变');
+      closeModal(); renderApps(); renderHistory();
+      toast('已取消卸载，所有本地文件保持不变');
+    });
+    const dr = $('#doRecycleUninstallBtn'); if (dr) dr.addEventListener('click', () => {
+      if (m.simFull) { m.permanentStage = true; renderModal(true); return; }
+      removeEntry();
+      pushUninstallHistory(m.app, true, '成功：已移入回收站并移除条目');
+      closeModal(); renderApps(); renderHistory();
+      toast('已将安装目录、备份与自建快捷方式移入回收站，并移除条目', 'success');
+    });
+    const ro = $('#removeEntryOnlyBtn'); if (ro) ro.addEventListener('click', () => { m.confirmEntryOnly = true; renderModal(); });
+    const bf = $('#backFromEntryOnlyBtn'); if (bf) bf.addEventListener('click', () => { m.confirmEntryOnly = false; renderModal(); });
+    const ce = $('#confirmEntryOnlyBtn'); if (ce) ce.addEventListener('click', () => {
+      removeEntry();
+      closeModal(); renderApps();
+      toast('已仅从列表移除条目，安装目录、备份和快捷方式均已保留');
+    });
+  }
+
+  function renderRollbackModal(m) {
+    const a = m.app;
+    const body =
+      '<div class="grid-2" style="margin-bottom:10px">' +
+        '<div class="box"><div class="tiny muted">当前版本</div><div class="mono" style="font-size:17px; font-weight:600; margin-top:4px">' + esc(a.cur || '—') + '</div></div>' +
+        '<div class="box box-accent" style="background:var(--surface-2)"><div class="tiny muted">恢复为备份版本</div><div class="mono" style="font-size:17px; font-weight:600; margin-top:4px">' + esc(a.backupTag || '上一版') + '</div></div>' +
+      '</div>' +
+      '<div class="box" style="margin-bottom:12px; background:var(--surface)"><div class="row" style="justify-content:space-between"><span class="tiny muted">备份目录</span><span class="tiny mono muted">' + esc(a.backupSize || '178.1 MB') + '</span></div><div class="mono small wrap-any" style="margin-top:3px">' + esc(backupDirFor(a)) + '</div></div>' +
+      '<div class="alert alert-warn" style="margin-bottom:8px"><div class="small">仅恢复安装目录内的程序文件；存放在 <span class="mono">%APPDATA%</span>、<span class="mono">%LOCALAPPDATA%</span> 中的软件配置与登录数据不会回滚。若新版软件升级过外部配置格式，回滚后可能需要手动调整配置。</div></div>' +
+      '<div class="tiny muted">当前版本会与备份互换位置，回滚后如需撤销可再次执行回滚。</div>';
+    const foot = '<button type="button" class="btn" data-close-modal>取消</button><button type="button" class="btn btn-primary" id="doRollbackBtn">确认回滚到 ' + esc(a.backupTag || '上一版') + '</button>';
+    return modalShell('回滚到上一版本', '软件：' + esc(a.name) + ' · 无需重新下载或解包', body, foot, 'narrow');
+  }
+
+  function bindRollbackModal(m) {
+    $('#doRollbackBtn').addEventListener('click', () => {
+      const a = m.app;
+      const oldCur = a.cur;
+      a.cur = a.backupTag || a.cur;
+      a.backupTag = oldCur;
+      a.st = (a.cur === a.latest) ? 'ok' : 'update';
+      state.history.unshift({ id: 'h' + Date.now(), lg: 'lg2', time: '刚刚', name: a.name, action: '回滚到上一版本', result: 'ok', text: '成功：恢复至 ' + a.cur, dur: '0.8s' });
+      closeModal(); renderApps(); renderHistory();
+      toast('已回滚到 ' + a.cur + '（仅恢复安装目录文件）', 'success');
+    });
+  }
+
+  function renderReleaseModal(m) {
+    const a = m.app || state.apps[0];
+    const body =
+      '<div class="row" style="flex-wrap:wrap; margin-bottom:10px; gap:8px"><span class="badge b-info">' + esc(a.latest || 'v2.4.0') + '</span><span class="muted small">发布于 2 天前 · ' + esc(a.repo) + '</span><span class="badge b-muted">正式版</span></div>' +
+      '<div class="release-md box" style="background:var(--surface)">' +
+        '<h3 style="margin-top:0">What’s Changed</h3><ul><li>改进 Windows 下的启动速度与资源加载稳定性。</li><li>修复多显示器 DPI 缩放时的窗口位置记忆问题。</li><li>更新内置依赖并修复若干崩溃。</li></ul>' +
+        '<h3>安装与更新说明</h3><p>本工具不会运行 Release 中的安装程序，只会提取其中的应用文件。若作者替换了同一标签下的附件，工具会按附件指纹变化提示资源已更新。</p>' +
+        '<h3>Assets</h3><pre>' + esc(a.asset) + '  (' + esc(a.assetSize) + ')\nsha256: 9f8e...a1c2（示例摘要，仅供界面预览）</pre>' +
+      '</div>' +
+      '<div class="proto-inline" style="margin-top:10px; font-size:11.5px">原型预览：正式版用纯文本排版组件渲染 Release 正文，外部链接仅在点击后交由浏览器打开。</div>';
+    const foot = '<div class="modal-foot-left"><button type="button" class="btn" id="openGhBtn">打开 GitHub Release</button></div><button type="button" class="btn" data-close-modal>关闭</button>' + (a.st === 'update' ? '<button type="button" class="btn btn-primary" id="relUpdateBtn">立即更新到 ' + esc(a.latest) + '</button>' : '');
+    return modalShell(a.name + ' · Release 说明', '来源：GitHub Releases（官方源，本地缓存）', body, foot, '');
+  }
+
+  function renderUnmanagedModal(m) {
+    const target = m.dir || 'D:\\Apps\\Notepad3';
+    const children = ['Notepad3.exe', 'SciLexer.dll', 'notepad3.ini', 'plugins', 'lang', 'themes', 'doc', 'minipath', 'Readme.txt', 'LICENSE.txt', 'Changes.txt', 'uninstall.exe', 'backup', 'config', 'scripts', 'tools', 'log', 'UserData', 'version.txt', 'notepad3.ini.bak'];
+    const opts = [
+      { v: 'backup', t: '备份该目录后安装', d: '先把现有目录改名为原目录名加 .pre-ghpm-backup-时间戳 后缀，完整保留在同级（不删除、不进回收站），再全新安装。安装失败自动恢复原目录名；成功后保留该备份并告知完整路径。' },
+      { v: 'other', t: '返回修改安装位置', d: '返回软件编辑窗口并定位到安装位置字段，换一个上级目录再安装。' },
+      { v: 'cancel', t: '取消', d: '放弃本次安装，不改动磁盘上的现有文件。' }
+    ];
+    const body =
+      '<div class="alert alert-danger"><div><b>目标目录已存在且不属于本工具管理</b><div class="small" style="margin-top:3px">共 128 个子项（118 个文件、10 个文件夹；示例统计）</div><div class="small mono wrap-any" style="margin-top:2px">' + esc(target) + '</div><div class="small" style="margin-top:5px">本工具不会直接把文件混进未知目录。</div></div></div>' +
+      '<div class="box" style="margin-bottom:12px; background:var(--surface)">' +
+        '<div class="tiny muted" style="margin-bottom:6px">前 20 个子项</div>' +
+        '<div class="chip-wrap">' + children.map(x => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
+      '</div>' +
+      '<div class="col" style="gap:8px">' + opts.map(o => '<label class="radio-card' + (m.choice === o.v ? ' checked' : '') + '"><input type="radio" name="unmanagedOpt" value="' + o.v + '" ' + (m.choice === o.v ? 'checked' : '') + '><div><div style="font-weight:600; color:var(--text)">' + esc(o.t) + '</div><div class="small muted" style="margin-top:3px">' + esc(o.d) + '</div></div></label>').join('') + '</div>';
+    const foot = '<div class="modal-foot-left"><span class="small muted">请选择处理方式</span></div><button type="button" class="btn" data-close-modal>关闭</button><button type="button" class="btn btn-primary" id="unmanagedConfirmBtn" ' + (m.choice ? '' : 'disabled') + '>确认</button>';
+    return modalShell('目标目录非空', '该文件夹不是由本工具创建的，安装前需要你决定如何处理。', body, foot, '');
+  }
+
+  function bindUnmanagedModal(m) {
+    $$('input[name="unmanagedOpt"]').forEach(r => r.addEventListener('change', () => { m.choice = r.value; renderModal(); }));
+    $('#unmanagedConfirmBtn').addEventListener('click', () => {
+      const target = m.dir || 'D:\\Apps\\Notepad3';
+      if (!m.choice) return;
+      if (m.choice === 'other') {
+        if (m.app) {
+          const d = defaultFormDraft(m.app);
+          d.installMode = 'override';
+          d.installRoot = target.replace(/[\\/][^\\/]+$/, '') || 'D:\\Apps';
+          openFormModal(m.app, false, d);
+        } else {
+          const d = defaultFormDraft(null);
+          d.repo = m.repo || 'https://github.com/rizonesoft/Notepad3';
+          d.name = m.name || 'Notepad3';
+          d.installMode = 'override';
+          d.installRoot = target.replace(/[\\/][^\\/]+$/, '') || 'D:\\Apps';
+          openFormModal(null, false, d);
+        }
+        setTimeout(() => { const el = $('#fInstallMode'); if (el) el.focus(); }, 30);
+      } else if (m.choice === 'backup') {
+        closeModal();
+        toast('已将现有目录改名备份到同级位置，并继续全新安装（原型模拟）', 'success');
+      } else {
+        closeModal();
+        toast('已取消安装，现有目录未改动');
+      }
+    });
+  }
+
+  function renderExternalConflictModal(m) {
+    const body =
+      '<div class="alert alert-warn"><div><b>磁盘上的 config.toml 已被外部修改</b><div class="small">你在设置页编辑期间，文件内容被外部程序改动了。保存前请确认处理方式。</div></div></div>' +
+      '<div class="box mono tiny" style="margin-bottom:10px">磁盘最新版本：sha256:8c41…e02a<br>本页加载版本：sha256:3f9b…11c7</div>' +
+      '<div class="small muted"><b style="color:var(--text-2)">合并并保存</b>会以磁盘最新文件为基础，只写入你在设置页修改的键值，外部新加的注释和无关段落都会保留（写入前自动备份 .bak）。</div>';
+    const foot = '<button type="button" class="btn" data-close-modal>取消</button><button type="button" class="btn" id="reloadExternalBtn">重新加载外部版本</button><button type="button" class="btn btn-primary" id="mergeExternalBtn">合并并保存</button>';
+    return modalShell('配置文件已被外部修改', '检测到磁盘文件与进入设置页时的内容不一致', body, foot, '');
+  }
+
+  function bindExternalConflictModal(m) {
+    $('#reloadExternalBtn').addEventListener('click', () => {
+      state.scenario = 'default'; $('#scenarioSelect').value = 'default'; renderBanners();
+      syncSettingsForm();
+      closeModal();
+      toast('已放弃当前未保存修改，重新加载了磁盘上的 config.toml', 'success');
+    });
+    $('#mergeExternalBtn').addEventListener('click', () => {
+      state.scenario = 'default'; $('#scenarioSelect').value = 'default'; renderBanners();
+      if (saveSettingsNow() === true) closeModal();
+    });
+  }
+
+  function renderUpdateAllModal(m) {
+    const list = state.apps.filter(a => a.st === 'update');
+    const body = list.length
+      ? '<div class="small" style="margin-bottom:8px">以下 <b>' + list.length + '</b> 个软件有可用更新，确认后按并发上限依次执行：</div>' +
+        '<div class="app-list">' + list.map((a, i) => '<div class="row" style="justify-content:space-between; padding:7px 11px' + (i < list.length - 1 ? '; border-bottom:1px solid var(--border)' : '') + '"><span>' + esc(a.name) + '</span><span class="mono small muted">' + esc(a.cur) + ' → ' + esc(a.latest) + '</span></div>').join('') + '</div>' +
+        '<div class="tiny muted" style="margin-top:8px">需要重新确认程序根目录或遇到目录占用的软件会单独暂停等待处理，不影响其他软件。</div>'
+      : '<div class="small muted">当前没有可更新的软件。</div>';
+    const foot = '<button type="button" class="btn" data-close-modal>取消</button><button type="button" class="btn btn-primary" id="confirmUpdateAllBtn" ' + (list.length ? '' : 'disabled') + '>开始更新 ' + list.length + ' 项</button>';
+    return modalShell('确认批量更新', '批量更新在这里统一确认一次列表', body, foot, 'narrow');
+  }
+
+  function renderUnsavedSettingsModal(m) {
+    const body = '<div class="small">设置页有尚未保存的修改。离开设置页之前，你想保存这些修改吗？</div>';
+    const foot = '<button type="button" class="btn" data-close-modal>继续编辑</button><button type="button" class="btn" id="discardAndLeaveBtn">放弃更改</button><button type="button" class="btn btn-primary" id="saveAndLeaveBtn">保存更改</button>';
+    return modalShell('设置尚未保存', '', body, foot, 'narrow');
+  }
+
+  function bindModal(type) {
+    if (type === 'form') bindFormModal(modalState);
+    else if (type === 'root') bindRootModal(modalState);
+    else if (type === 'rename') bindRenameModal(modalState);
+    else if (type === 'process') bindProcessModal(modalState);
+    else if (type === 'uninstall') bindUninstallModal(modalState);
+    else if (type === 'rollback') bindRollbackModal(modalState);
+    else if (type === 'release') {
+      const og = $('#openGhBtn'); if (og) og.addEventListener('click', () => { const a = modalState.app || state.apps[0]; toast('原型模拟：在浏览器中打开 GitHub Release 页面（https://github.com/' + (a ? a.repo : '') + '/releases）'); });
+      const ru = $('#relUpdateBtn'); if (ru) ru.addEventListener('click', () => { const a = modalState.app; closeModal(); startInstall(a, false); });
+    } else if (type === 'unmanaged') bindUnmanagedModal(modalState);
+    else if (type === 'externalConflict') bindExternalConflictModal(modalState);
+    else if (type === 'unsavedSettings') {
+      const m = modalState;
+      $('#discardAndLeaveBtn').addEventListener('click', () => { syncSettingsForm(); closeModal(); switchTab(m.targetTab, true); });
+      $('#saveAndLeaveBtn').addEventListener('click', () => { if (saveSettingsNow() === true) { closeModal(); switchTab(m.targetTab, true); } });
+    } else if (type === 'updateAll') {
+      const cb = $('#confirmUpdateAllBtn');
+      if (cb) cb.addEventListener('click', () => {
+        const list = state.apps.filter(a => a.st === 'update').slice();
+        closeModal();
+        list.forEach(a => startInstall(a, false));
+      });
+    }
+  }
+
+  /* Global UI bindings */
+  $$('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('#netPill').addEventListener('click', () => { if (switchTab('settings')) flashCard('cardNetworkSettings'); });
+  function toggleTheme() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('ghpm_proto_theme', next);
+    syncThemeBtn();
+  }
+  function syncThemeBtn() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    $('#themeBtn').innerHTML = (dark ? icon('sun', 13) : icon('moon', 13)) + '<span>' + (dark ? '浅色' : '深色') + '</span>';
+    $('#protoThemeBtn').textContent = dark ? '切换浅色' : '切换深色';
+  }
+  $('#themeBtn').addEventListener('click', toggleTheme);
+  $('#protoThemeBtn').addEventListener('click', toggleTheme);
+  syncThemeBtn();
+
+  $('#scenarioSelect').addEventListener('change', (e) => {
+    state.scenario = e.target.value;
+    renderBanners(); renderApps(); renderTools();
+  });
+  $$('[data-direct]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.direct;
+    const rg = findApp('rg') || state.apps[0];
+    const pot = findApp('pot') || state.apps[0];
+    if (k === 'add') openFormModal(null, false);
+    else if (k === 'root') openRootModal(pot ? pot.id : null);
+    else if (k === 'rename' && pot) {
+      const draft = defaultFormDraft(pot);
+      draft.name = 'Pot-Translator';
+      draft.nameDirty = true;
+      openModal('rename', { oldPath: pot.path, newPath: effectiveTargetPreview(draft), app: pot, draft: draft, choice: '', alsoInstall: false });
+    }
+    else if (k === 'process') openModal('process', { confirmKill: false, dir: pot ? pot.path : 'D:\\Apps\\Pot', appId: pot ? pot.id : null });
+    else if (k === 'uninstall' && pot) openModal('uninstall', { app: pot, permanentStage: false, simFull: false, confirmEntryOnly: false });
+    else if (k === 'rollback' && rg) openModal('rollback', { app: rg });
+    else if (k === 'unmanaged') openModal('unmanaged', { choice: '', dir: 'D:\\Apps\\Notepad3' });
+    else if (k === 'release' && rg) openModal('release', { app: rg });
+  }));
+
+  $('#searchInput').addEventListener('input', (e) => { state.search = e.target.value; renderApps(); });
+  $('#statusFilter').addEventListener('change', (e) => { state.filter = e.target.value; renderApps(); });
+  $('#btnViewList').addEventListener('click', () => { state.view = 'list'; state.detailExpanded = true; localStorage.setItem('ghpm_proto_view', 'list'); renderApps(); });
+  $('#btnViewGrid').addEventListener('click', () => { state.view = 'grid'; state.detailExpanded = false; localStorage.setItem('ghpm_proto_view', 'grid'); renderApps(); });
+  $('#addBtn').addEventListener('click', () => openFormModal(null, false));
+
+  let checkAllTimer = null;
+  $('#checkAllBtn').addEventListener('click', () => {
+    const btn = $('#checkAllBtn');
+    if (checkAllTimer) {
+      clearInterval(checkAllTimer); checkAllTimer = null;
+      btn.textContent = '检查全部更新';
+      btn.title = '检查所有条目的最新 Release';
+      renderApps();
+      toast('已取消批量检查更新', 'warning');
+      return;
+    }
+    let n = 0;
+    btn.textContent = '正在检查 0/' + state.apps.length;
+    btn.title = '再次点击取消本次检查';
+    checkAllTimer = setInterval(() => {
+      n += 3;
+      if (n >= state.apps.length) {
+        clearInterval(checkAllTimer); checkAllTimer = null;
+        btn.textContent = '检查全部更新';
+        btn.title = '检查所有条目的最新 Release';
+        state.apps.forEach(a => { if (a.st === 'check_fail') { a.st = 'update'; a.latest = '25.06'; a.error = null; a.checked = '刚刚'; } });
+        renderApps();
+        const upd = state.apps.filter(a => a.st === 'update').length;
+        toast('检查完成：' + upd + ' 个有可用更新，0 个失败', 'success', { label: '只看有更新', run: () => { state.filter = 'update'; renderApps(); } });
+      } else {
+        btn.textContent = '正在检查 ' + Math.min(n, state.apps.length) + '/' + state.apps.length;
+      }
+    }, 450);
+  });
+
+  $('#updateAllBtn').addEventListener('click', () => {
+    if (state.scenario === 'no7z') { toast('未找到完整 7-Zip，暂不能批量更新。', 'danger'); return; }
+    if (!state.apps.some(a => a.st === 'update')) return;
+    openModal('updateAll', {});
+  });
+
+  // Right-click context menu shares the same frequency-ordered builder (§11.3)
+  document.addEventListener('contextmenu', (e) => {
+    const row = e.target.closest('[data-row]');
+    if (!row || modalState) return;
+    e.preventDefault();
+    const a = findApp(row.dataset.row);
+    if (!a) return;
+    const fakeAnchor = { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) };
+    openPopMenu(fakeAnchor, appMenuItems(a), (k) => handleAppAction(k, a), 'app:' + a.id, true);
+  });
+
+  // Delegated clicks inside apps container & detail
+  document.addEventListener('click', (e) => {
+    const detailMore = e.target.closest('#detailMoreBtn');
+    if (detailMore) {
+      e.stopPropagation();
+      const a = findApp(state.selectedId);
+      if (a) openPopMenu(detailMore, detailMenuItems(a), (k) => handleAppAction(k, a), 'detail:' + a.id, false);
+      return;
+    }
+    const menuBtn = e.target.closest('[data-menu]');
+    if (menuBtn) { e.stopPropagation(); showAppMenu(menuBtn.dataset.menu, menuBtn); return; }
+    if (!e.target.closest('.menu-pop')) closeMenu();
+
+    const mBtn = e.target.closest('[data-metric]');
+    if (mBtn) { state.filter = mBtn.dataset.metric; renderApps(); return; }
+
+    const clearF = e.target.closest('#clearFilterBtn'); if (clearF) { state.filter = 'all'; state.search = ''; renderApps(); return; }
+    const emptyA = e.target.closest('#emptyAddBtn'); if (emptyA) { openFormModal(null, false); return; }
+    const emptyDir = e.target.closest('#emptyOpenDataBtn'); if (emptyDir) { toast('原型模拟：在资源管理器中打开 ' + DATA_DIR); return; }
+
+    const actBtn = e.target.closest('[data-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      const a = findApp(actBtn.dataset.id);
+      if (a) handleAppAction(actBtn.dataset.act, a);
+      return;
+    }
+
+    const dAct = e.target.closest('[data-detail-act]');
+    if (dAct) {
+      e.stopPropagation();
+      const a = findApp(state.selectedId);
+      if (!a || dAct.disabled) return;
+      handleAppAction(dAct.dataset.detailAct, a);
+      return;
+    }
+
+    const dBtn = e.target.closest('[data-detail]');
+    if (dBtn) { e.stopPropagation(); state.selectedId = dBtn.dataset.detail; state.detailExpanded = true; renderApps(); return; }
+
+    const row = e.target.closest('[data-row]');
+    if (row) { state.selectedId = row.dataset.row; renderApps(); }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (openMenuAppId) { closeMenu(); return; }
+      if (modalState) { if (modalState.type === 'root') dismissRootModal(); else closeModal(); return; }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      if (state.tab !== 'apps' && !switchTab('apps')) return;
+      $('#searchInput').focus();
+      return;
+    }
+    const row = e.target.closest && e.target.closest('[data-row]');
+    if (!row || modalState) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const list = filteredApps();
+      if (!list.length) return;
+      const idx = Math.max(0, list.findIndex(x => x.id === row.dataset.row));
+      const next = (idx + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+      state.selectedId = list[next].id;
+      renderApps();
+      const nr = document.querySelector('[data-row="' + state.selectedId + '"]');
+      if (nr) nr.focus();
+      e.preventDefault();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (e.target === row) {
+        e.preventDefault();
+        state.selectedId = row.dataset.row;
+        if (e.key === 'Enter') state.detailExpanded = true;
+        renderApps();
+      }
+    }
+  });
+
+  // Tasks page events
+  $('#activeTasksList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-task-act]');
+    if (!b) return;
+    const t = state.tasks.find(x => x.id === b.dataset.task);
+    if (!t) return;
+    if (b.dataset.taskAct === 'open-root') openRootModal(t.appId);
+    else {
+      const a = findApp(t.appId);
+      if (a) cancelAppTask(a);
+    }
+  });
+  $('#historyFilter').addEventListener('change', (e) => { state.historyFilter = e.target.value; renderHistory(); });
+  $('#historyRows').addEventListener('click', (e) => {
+    const lb = e.target.closest('[data-log]');
+    if (lb) { state.selectedLogId = lb.dataset.log; renderLog(); return; }
+    const rb = e.target.closest('[data-retry-name]');
+    if (rb) {
+      const a = state.apps.find(x => x.name === rb.dataset.retryName);
+      if (a) { if (switchTab('apps')) simulateRecheck(a); } else toast('该历史条目对应的软件已不在列表中（仍可查看历史日志）', 'warning');
+    }
+  });
+  $('#copyDiagBtn').addEventListener('click', () => {
+    const lg = state.logs[state.selectedLogId];
+    const text = 'GHPM Diagnostic (sanitized)\n' + lg.title + '\n' + (lg.err ? lg.err.code + ' ' + lg.err.text : 'no error') + '\n' + lg.text;
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    toast('已复制诊断信息（Token、代理密码与签名参数已脱敏）', 'success');
+  });
+  $('#openLogDirBtn').addEventListener('click', () => toast('原型模拟：在资源管理器中打开 ' + DATA_DIR + '\\state\\logs'));
+
+  // Settings page events
+  $('#sProxyMode').addEventListener('change', () => { syncProxyFieldsVisibility(); markSettingsDirty(); });
+  $$('[data-s]').forEach(el => { el.addEventListener('input', markSettingsDirty); el.addEventListener('change', markSettingsDirty); });
+  ['sPrerelease', 'sAutoCheck', 'sCarry', 'sKeepBackup'].forEach(id => $('#' + id).addEventListener('change', markSettingsDirty));
+  $$('[data-browse]').forEach(b => b.addEventListener('click', () => {
+    $('#' + b.dataset.browse).value = 'D:\\Apps';
+    markSettingsDirty();
+    toast('原型模拟：已选择上级目录 D:\\Apps');
+  }));
+  $$('[data-sysact]').forEach(b => b.addEventListener('click', () => {
+    const map = {
+      openData: '原型模拟：在资源管理器中打开 ' + DATA_DIR,
+      editConfig: '原型模拟：用记事本打开 ' + DATA_DIR + '\\config.toml',
+      editApps: '原型模拟：用记事本打开 ' + DATA_DIR + '\\apps.json'
+    };
+    toast(map[b.dataset.sysact] || '原型模拟：已执行该操作');
+  }));
+  $('#copyDataDirBtn').addEventListener('click', () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(DATA_DIR).catch(() => {});
+    toast('已复制数据目录路径：' + DATA_DIR);
+  });
+
+  const cacheBtn = $('#clearCacheBtn');
+  let cacheConfirmTimer = null;
+  function resetCacheBtn() {
+    clearTimeout(cacheConfirmTimer);
+    cacheBtn.dataset.confirm = '';
+    cacheBtn.classList.remove('btn-danger-soft');
+    cacheBtn.textContent = state.cacheCleared ? '清理下载与检查缓存（0 MB）' : '清理下载与检查缓存（42.6 MB）';
+    cacheBtn.disabled = !!state.cacheCleared;
+  }
+  cacheBtn.addEventListener('click', () => {
+    if (cacheBtn.dataset.confirm === '1') {
+      state.cacheCleared = true;
+      resetCacheBtn();
+      toast('已清理 Release 与检查缓存（约 42.6 MB），安装目录、备份和基线未改动', 'success');
+      return;
+    }
+    cacheBtn.dataset.confirm = '1';
+    cacheBtn.classList.add('btn-danger-soft');
+    cacheBtn.textContent = '确认清理 42.6 MB 缓存？';
+    cacheConfirmTimer = setTimeout(resetCacheBtn, 4000);
+  });
+
+  const tokenBtn = $('#clearTokenBtn');
+  let tokenConfirmTimer = null;
+  tokenBtn.addEventListener('click', () => {
+    if (!state.hasToken) return;
+    if (tokenBtn.dataset.confirm === '1') {
+      clearTimeout(tokenConfirmTimer);
+      tokenBtn.dataset.confirm = '';
+      tokenBtn.classList.remove('btn-danger-soft');
+      state.hasToken = false;
+      $('#sToken').value = '';
+      syncTokenUI();
+      toast('已从 Windows 凭据管理器清除 GitHub Token', 'success');
+      return;
+    }
+    tokenBtn.dataset.confirm = '1';
+    tokenBtn.classList.add('btn-danger-soft');
+    tokenBtn.textContent = '确认清除？';
+    tokenConfirmTimer = setTimeout(() => {
+      tokenBtn.dataset.confirm = '';
+      tokenBtn.classList.remove('btn-danger-soft');
+      syncTokenUI();
+    }, 4000);
+  });
+
+  $('#testNetBtn').addEventListener('click', () => {
+    const btn = $('#testNetBtn');
+    if (btn.dataset.running === '1') return;
+    btn.dataset.running = '1';
+    btn.disabled = true;
+    btn.textContent = '正在测试…';
+    const mode = $('#sProxyMode').value;
+    $('#netTestResult').innerHTML = '<div class="row muted small"><span class="badge b-info">检测中</span> 正在测试代理链路与 GitHub 连通性…</div>';
+    setTimeout(() => {
+      btn.dataset.running = '';
+      btn.disabled = false;
+      btn.textContent = '测试连接';
+      $('#netTestResult').innerHTML = '<div class="box"><div class="col" style="gap:8px">' +
+        '<div class="row" style="flex-wrap:wrap"><span class="badge b-success">✓ 通过</span><span style="width:136px">代理链路</span><span class="small muted">' + (mode === 'custom' ? '自定义代理 ' + esc($('#sProxyUrl').value) : mode === 'direct' ? '直连模式（未使用代理）' : 'WinHTTP 系统代理（跟随系统）') + ' · 22 ms</span></div>' +
+        '<div class="row" style="flex-wrap:wrap"><span class="badge b-success">✓ 通过</span><span style="width:136px">GitHub API 与配额</span><span class="small muted">api.github.com · 146 ms · 剩余额度 58/60 · ETag 缓存可用</span></div>' +
+        '<div class="row" style="flex-wrap:wrap"><span class="badge b-success">✓ 通过</span><span style="width:136px">附件 CDN TLS</span><span class="small muted">objects.githubusercontent.com · 证书校验通过，未下载文件 · 189 ms</span></div>' +
+      '</div></div>';
+    }, 850);
+  });
+
+  $('#resetSettingsBtn').addEventListener('click', () => {
+    syncSettingsForm();
+    if (state.scenario === 'extConflict') { state.scenario = 'default'; $('#scenarioSelect').value = 'default'; renderBanners(); }
+    toast('已放弃未保存的设置更改');
+  });
+  $('#saveSettingsBtn').addEventListener('click', () => { saveSettingsNow(); });
+
+  // Unpacker override edits, copy, clear & re-detect
+  $('#toolsRows').addEventListener('input', (e) => {
+    const t = e.target.closest('[data-tool-override]');
+    if (t) {
+      state.tools[Number(t.dataset.toolOverride)].override = t.value;
+      const row = t.closest('.list-grid');
+      const clr = row && row.querySelector('[data-tool-clear]');
+      if (clr) clr.disabled = !t.value;
+      markSettingsDirty();
+    }
+  });
+  $('#toolsRows').addEventListener('click', (e) => {
+    const cp = e.target.closest('[data-tool-copy]');
+    if (cp) {
+      if (navigator.clipboard) navigator.clipboard.writeText(cp.dataset.toolCopy).catch(() => {});
+      toast('已复制工具路径');
+      return;
+    }
+    const clr = e.target.closest('[data-tool-clear]');
+    if (clr) {
+      state.tools[Number(clr.dataset.toolClear)].override = '';
+      renderTools(); markSettingsDirty();
+      return;
+    }
+    const b = e.target.closest('[data-tool-browse]');
+    if (!b) return;
+    const idx = Number(b.dataset.toolBrowse);
+    const sample = 'D:\\_Programs\\scoop\\apps\\' + (idx === 0 ? '7zip\\current\\7z.exe' : idx === 1 ? 'innounp\\current\\innounp.exe' : 'dark\\current\\dark.exe');
+    state.tools[idx].override = sample;
+    renderTools(); markSettingsDirty();
+    toast('原型模拟：已手动指定 ' + state.tools[idx].name + ' 的真实 exe（绕过 shim）');
+  });
+  $('#redetectToolsBtn').addEventListener('click', () => {
+    const btn = $('#redetectToolsBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = '检测中…';
+    $('#toolsScanHint').textContent = '正在扫描 PATH、.shim 与目录权限，并校验 7z.dll 和 Nsis 支持…';
+    setTimeout(() => {
+      state.tools.forEach(t => { t.found = true; });
+      if (state.scenario === 'no7z') { state.scenario = 'default'; $('#scenarioSelect').value = 'default'; renderBanners(); renderApps(); }
+      renderTools();
+      btn.disabled = false;
+      btn.textContent = '重新检测';
+      $('#toolsScanHint').textContent = '刚刚完成检测：找到 3/3 个工具；7z 26.03 已确认支持 Nsis / 7z / zip / Cab';
+      toast('解包工具检测完成：7z、innounp、dark 均可使用', 'success');
+    }, 700);
+  });
+
+  renderBanners();
+  renderApps();
+  syncTokenUI();
+})();
+</script>
+</body>
+</html>
